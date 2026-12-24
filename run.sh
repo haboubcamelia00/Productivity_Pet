@@ -1,4 +1,7 @@
 #!/bin/bash
-cd "$(dirname "$0")"
+cd "$(dirname "$0")" || exit 1
 sdl_flags=$(pkg-config --cflags --libs sdl3 sdl3-image) || exit 1
-gcc -Wall -Wextra clothe.c list.c OUT.c pommodoro.c productivity_pet_main.c shop.c variables.c -o pet.exe $sdl_flags && ./pet.exe
+cc -std=c17 -Wall -Wextra maquette_testPP.c $sdl_flags -o productivity-pet || exit 1
+if [ "${1:-}" != --build-only ]; then
+    exec ./productivity-pet
+fi

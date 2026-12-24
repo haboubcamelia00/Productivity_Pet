@@ -1,0 +1,18 @@
+{
+    "tasks": [
+        {
+            "type": "process",
+            "label": "Build Productivity Pet",
+            "command": "bash",
+            "args": ["${workspaceFolder}/run.sh", "--build-only"],
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        }
+    ],
+    "version": "2.0.0"
+}

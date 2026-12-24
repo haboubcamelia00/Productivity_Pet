@@ -1,2 +1,5 @@
 *.exe
 tempCodeRunnerFile.*
+/game-test
+/maquette_testPP
+/productivity-pet
