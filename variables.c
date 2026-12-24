@@ -3,7 +3,7 @@
 
 
 int finni = 0, arreter_out = 0, run = 1, pomme_ouvert = 0,
-    List_ouvert = 0, shop_ouvert = 0, out_ouvert = 0,
+    List_ouvert = 0, out_ouvert = 0,
     clothe_ouvert = 0, promenade = 0, bunny_frame = 1;
 float bunny_timmer = 0.0f;
 

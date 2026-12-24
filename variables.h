@@ -11,7 +11,7 @@
 
 
 extern int finni, arreter_out, run, pomme_ouvert,
-       List_ouvert, shop_ouvert, out_ouvert,
+       List_ouvert, out_ouvert,
        clothe_ouvert, promenade, bunny_frame;
 extern float bunny_timmer;
 extern float timer_suspendu;
@@ -77,6 +77,7 @@ extern SDL_FRect progression_rose_rose_OUT, progression_rose_OUT_fix, progressio
     void close_list(void);
 
 /* Shop : */
+    extern SDL_Window *shop_window;
     void ouvrir_shop(void);
     void dessin_shop(void);
     void close_shop(void);

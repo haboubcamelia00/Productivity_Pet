@@ -1,7 +1,6 @@
 #include "variables.h"
 #include <stdio.h>
 #include <SDL3/SDL.h>
-#include <SDL3_ttf/SDL_ttf.h>
 #include <SDL3_image/SDL_image.h>
 
 
@@ -37,7 +36,7 @@ int main(int argc, char *argv[])
 
     /*Variables : */
     Uint64 avant = SDL_GetTicks(); /*on doit prendre le temps avant que la boucle principale comemnce*/
-    SDL_Texture *Fond_Acceuil_Image = IMG_LoadTexture(render_acceuil, "background.png"), *icone_to_do_list_Image = IMG_LoadTexture(render_acceuil, "To_Do_List_Icone.png"), *Icone_shop_Image = IMG_LoadTexture(render_acceuil, "Shop_Icone.png"), *Pomodoro_icone_Image = IMG_LoadTexture(render_acceuil, "pomodoro_icone.png"), *icone_sleep_Image = IMG_LoadTexture(render_acceuil, "sleep_icone.png"), *icone_eat_Image = IMG_LoadTexture(render_acceuil, "feed_icone.png"), *icone_clothe_Image = IMG_LoadTexture(render_acceuil, "clothe_icone.png"), *icone_out_Image = IMG_LoadTexture(render_acceuil, "outside_icone.png");
+    SDL_Texture *Fond_Acceuil_Image = IMG_LoadTexture(render_acceuil, "Background.png"), *icone_to_do_list_Image = IMG_LoadTexture(render_acceuil, "To_Do_List_Icone.png"), *Icone_shop_Image = IMG_LoadTexture(render_acceuil, "Shop_Icone.png"), *Pomodoro_icone_Image = IMG_LoadTexture(render_acceuil, "pomodoro_icone.png"), *icone_sleep_Image = IMG_LoadTexture(render_acceuil, "sleep_icone.png"), *icone_eat_Image = IMG_LoadTexture(render_acceuil, "feed_icone.png"), *icone_clothe_Image = IMG_LoadTexture(render_acceuil, "clothe_icone.png"), *icone_out_Image = IMG_LoadTexture(render_acceuil, "outside_icone.png");
     if (!Fond_Acceuil_Image || !icone_to_do_list_Image || !Pomodoro_icone_Image || !Icone_shop_Image || !icone_sleep_Image || !icone_eat_Image || !icone_clothe_Image || !icone_out_Image )
     {
         printf("erreur texture : %s \n", SDL_GetError());
@@ -56,32 +55,32 @@ int main(int argc, char *argv[])
             /*Pour fermer avec la touche esc ou X : */
             if ((event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED) || ((event.type == SDL_EVENT_KEY_DOWN) && (event.key.key == SDLK_ESCAPE)))
             {
-                /*Si la fenetre pomodoro/list/shop ouerte on la ferme dabord : */
-                if(pomme_ouvert && event.key.windowID == SDL_GetWindowID(pop_up))
+                SDL_WindowID window_id = event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED
+                    ? event.window.windowID : event.key.windowID;
+                if(shop_window && window_id == SDL_GetWindowID(shop_window))
+                {
+                    close_shop();
+                }
+                else if(pomme_ouvert && window_id == SDL_GetWindowID(pop_up))
                 {
                     close_POMME();
                 }
 
-                else if(List_ouvert && event.key.windowID == SDL_GetWindowID(pop_up))
+                else if(List_ouvert && window_id == SDL_GetWindowID(pop_up))
                 {
                     close_list();
                 }
 
-                else if(shop_ouvert && event.key.windowID == SDL_GetWindowID(pop_up))
-                {
-                    close_shop();
-                }
-
-                else if(clothe_ouvert && event.key.windowID == SDL_GetWindowID(pop_up))
+                else if(clothe_ouvert && window_id == SDL_GetWindowID(pop_up))
                 {
                     close_clothe();
                 }
 
-                else if(out_ouvert && event.key.windowID == SDL_GetWindowID(pop_up))
+                else if(out_ouvert && window_id == SDL_GetWindowID(pop_up))
                 {
                     close_out();
                 }
-                else if (event.key.windowID == SDL_GetWindowID(window_Acceuil))
+                else if (window_id == SDL_GetWindowID(window_Acceuil))
                 {
                     /*Sinn on ferme la fenetre principale : */
                     run = 0;
@@ -102,9 +101,10 @@ int main(int argc, char *argv[])
                 {
                     ouvrir_list();
                 }
-                if (SDL_PointInRectFloat(&Souris, &icone_shop) && (shop_ouvert == 0))
+                if (SDL_PointInRectFloat(&Souris, &icone_shop))
                 {
-                    ouvrir_shop();
+                    if (shop_window) SDL_RaiseWindow(shop_window);
+                    else ouvrir_shop();
                 }
                 if (SDL_PointInRectFloat(&Souris, &icone_clothe) && (clothe_ouvert == 0))
                 {
@@ -171,6 +171,10 @@ int main(int argc, char *argv[])
         {
             dessin_POMME();
         }
+        if(shop_window)
+        {
+            dessin_shop();
+        }
         if(out_ouvert)
         {
             dessin_out(dt);
@@ -196,7 +200,7 @@ int main(int argc, char *argv[])
     if (out_ouvert)    close_out();
     if (pomme_ouvert)  close_POMME();
     if (List_ouvert)   close_list();
-    if (shop_ouvert)   close_shop();
+    if (shop_window)  close_shop();
     if (clothe_ouvert) close_clothe();
     if (arreter_out)   confirmer_arret_close();
     else if (pop_up_out) fermer_promenade_finnie();
