@@ -1,0 +1,98 @@
+#include "variables.h"
+#include <SDL3_image/SDL_image.h>
+
+static const float SOL          = 475.0f;   
+static const float HAUTEUR_MAX  = 360.0f;   
+static const float vitesse_saut = 400.0f;   
+static int phase_saut = 0;
+float timer_suspendu = 0.0f;
+
+int finni = 0, arreter_out = 0, run = 1, pomme_ouvert = 0,
+    List_ouvert = 0, shop_ouvert = 0, out_ouvert = 0,
+    clothe_ouvert = 0, promenade = 0, bunny_frame = 1, jump = 0;
+float bunny_timmer = 0.0f;
+
+SDL_Window *pop_up_out = NULL;
+SDL_Renderer *render_pop_up_out = NULL;
+
+SDL_FRect Fond_Acceuil = {0.0f, 0.0f, 480.0f, 900.0f},
+          icone_shop = {410.0f, 225.0f, 60.0f, 60.0f},
+          icone_pomodoro = {410.0f, 75.0f, 60.0f, 60.0f},
+          icone_list = {410.0f, 150.0f, 60.0f, 60.0f},
+          icone_sleep = {40.0f, 800.0f, 70.0f, 70.0f},
+          icone_eat = {150.0f, 800.0f, 70.0f, 70.0f},
+          icone_clothe = {260.0f, 800.0f, 70.0f, 70.0f},
+          icone_out = {370.0f, 800.0f, 70.0f, 70.0f};
+
+SDL_Window *pop_up = NULL;
+SDL_Renderer *renderPopup = NULL;
+SDL_Event event;
+
+SDL_Texture *Forground_out_image = NULL, *Forground_out_DUPP_image = NULL, *Fond_OUT_image = NULL, *Fond_OUT_DUPP_image = NULL, *progression_rose_carre_OUT_Image = NULL,
+            *progression_rose_OUT_fix_Image = NULL, *progression_rose_OUT_Image = NULL,
+            *Barre_de_dvp_vide_bleu_OUT_Image = NULL, *Quitter_out_Image = NULL,
+            *Fond_out_BG1__Image = NULL, *Fond_out_BG2__Image = NULL, 
+            *Message_arret_promenade_image = NULL, *quitter_NON_image = NULL, 
+            *quitter_YES_image = NULL, *finni_image = NULL, *bunny_walk_image[6],
+            *button_jump_image[2] = {NULL, NULL};
+
+SDL_FRect progression_rose_rose_OUT = {32.0f, 755.0f, 5.0f, 15.0f},
+          progression_rose_OUT_fix = {28.0f, 755.0f, 15.0f, 15.0f},
+          progression_rose_OUT = {28.0f, 755.0f, 15.0f, 15.0f},
+          Barre_de_dvp_vide_bleu_OUT = {25.0f, 750.0f, 430.0f, 25.0f},
+          Quitter_out = {320.0f, 800.0f, 120.0f, 60.0f},
+          Forground_out = {0.0f, 260.0f, 1099.0f, 371.0f},
+          Forground_out_DUPP = {1099.0f, 260.0f, 1099.0f, 371.0f},
+          Fond_out_BG1 = {0.0f, 0.0f, 480.0f, 260.0f},
+          Fond_out_BG2 = {0.0f, 631.0f, 480.0f, 269.0f},
+          Fond_out = {0.0f, 260.0f, 1099.0f, 371.0f},
+          Fond_DUPP_out = {1099.0f, 260.0f, 1099.0f, 371.0f},
+          Message_arret_promenade = {0.0f, 0.0f, 480.0f, 900.0f},
+          quitter_NON = {280.0f, 350.0f, 100.0f, 50.0f},
+          quitter_YES = {100.0f, 350.0f, 100.0f, 50.0f},
+          finni_rec = {0.0f, 0.0f, 480.0f, 900.0f},
+          bunny_walk = {190.0f, 475.0f, 100.0f, 100.0f},
+          button_jump = {205.0f, 670.0f, 70.0f, 70.0f};
+
+          void progression_barre(const float v_progression, int progres, float dt)
+          {
+              if ((progression_rose_OUT.x <= 435) && (progres == 1))
+              {
+                  progression_rose_rose_OUT.w += v_progression * dt;
+                  progression_rose_OUT.x += v_progression * dt;
+              }
+            else if ((progression_rose_OUT.x>435))
+            {
+                progression_rose_rose_OUT.w = 5.0f;
+                progression_rose_OUT.x = 28.0f;
+                progres = 0;
+                finni = 1;
+            }
+            else
+            {
+                progres = 0;
+            }
+          }
+
+          void promenade_finnie(SDL_FRect barre_progression, int finni)
+          {
+            if (pop_up_out) return;
+            if ((barre_progression.w == 5.0f) && (finni == 1))
+            {
+                pop_up_out = SDL_CreateWindow("", 480, 900, SDL_WINDOW_BORDERLESS);
+                render_pop_up_out = SDL_CreateRenderer(pop_up_out, NULL);
+                finni_image = IMG_LoadTexture(render_pop_up_out, "promenade_finnie.png");
+                SDL_RenderTexture(render_pop_up_out, finni_image, NULL, &finni_rec);
+                SDL_RenderPresent(render_pop_up_out);
+            }
+          }
+
+          void fermer_promenade_finnie (void)
+          {
+            SDL_DestroyTexture(finni_image);
+            SDL_DestroyRenderer(render_pop_up_out);
+            SDL_DestroyWindow(pop_up_out);
+            pop_up_out = NULL;
+            render_pop_up_out = NULL;
+            finni = 0;
+          }
