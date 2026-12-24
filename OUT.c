@@ -7,13 +7,23 @@ static const float SOL          = 475.0f;
 static const float HAUTEUR_MAX  = 360.0f;
 static const float vitesse_saut = 400.0f;
 static int phase_saut = 0;
+float timer_suspendu = 0.0f;
 
+
+SDL_Texture *charger(SDL_Renderer *r, const char *fichier)
+{
+    SDL_Texture *t = IMG_LoadTexture(r, fichier);
+    if (!t) printf("erreur chargement %s : %s\n", fichier, SDL_GetError());
+    return t;
+}
 
 void ouvrir_OUT()
 {
     
     pop_up = SDL_CreateWindow("OUTSIDE :", 480, 900, SDL_WINDOW_BORDERLESS);
+    if (!pop_up) { printf("erreur window : %s\n", SDL_GetError()); return; }
     renderPopup = SDL_CreateRenderer(pop_up, NULL);
+    if (!renderPopup) { printf("erreur renderer : %s\n", SDL_GetError()); SDL_DestroyWindow(pop_up); pop_up = NULL; return; }
     Fond_out_BG2__Image = IMG_LoadTexture(renderPopup, "out_fond2.png");
     Fond_out_BG1__Image = IMG_LoadTexture(renderPopup, "out_fond.png");
     Quitter_out_Image = IMG_LoadTexture(renderPopup, "quitter_out.png");
@@ -53,11 +63,9 @@ void dessin_out(float dt)
     if((phase_saut==1)||(phase_saut==2)||(phase_saut==3))
     {
         SDL_RenderTexture(renderPopup, button_jump_image[1], NULL, &button_jump);
-        SDL_RenderTexture(renderPopup, button_jump_image[1], NULL, &button_jump);
     }
     else
     {
-        SDL_RenderTexture(renderPopup, button_jump_image[0], NULL, &button_jump);
         SDL_RenderTexture(renderPopup, button_jump_image[0], NULL, &button_jump);
     }
     animer_bunny(dt);
@@ -89,36 +97,34 @@ void dessin_out(float dt)
     
 }
 
-void close_out()
+void close_out(void)
 {
-    SDL_DestroyTexture(Fond_OUT_image);
-    SDL_DestroyTexture(Quitter_out_Image);
-    SDL_DestroyTexture(progression_rose_carre_OUT_Image);
-    SDL_DestroyTexture(progression_rose_OUT_Image);
-    SDL_DestroyTexture(progression_rose_OUT_fix_Image);
-    SDL_DestroyTexture(Barre_de_dvp_vide_bleu_OUT_Image);
-    SDL_DestroyTexture(Fond_OUT_DUPP_image);
-    SDL_DestroyTexture(Fond_out_BG1__Image);
-    SDL_DestroyTexture(Fond_out_BG2__Image);
-    for (int i = 1; i < 6; i++)
+    SDL_Texture **textures[] = {
+        &Fond_OUT_image, &Fond_OUT_DUPP_image, &Forground_out_image, &Forground_out_DUPP_image,
+        &Quitter_out_Image, &progression_rose_carre_OUT_Image, &progression_rose_OUT_Image,
+        &progression_rose_OUT_fix_Image, &Barre_de_dvp_vide_bleu_OUT_Image,
+        &Fond_out_BG1__Image, &Fond_out_BG2__Image,
+        &button_jump_image[0], &button_jump_image[1]
+    };
+    for (int i = 0; i < (int)(sizeof(textures) / sizeof(textures[0])); i++)
+    {
+        SDL_DestroyTexture(*textures[i]);
+        *textures[i] = NULL;
+    }
+    for (int i = 0; i < 6; i++)          
     {
         SDL_DestroyTexture(bunny_walk_image[i]);
         bunny_walk_image[i] = NULL;
     }
-    Fond_OUT_image = NULL;
-    Quitter_out_Image = NULL;
-    progression_rose_OUT_Image = NULL;
-    progression_rose_OUT_fix_Image = NULL;
-    Barre_de_dvp_vide_bleu_OUT_Image = NULL;
-    Fond_OUT_DUPP_image = NULL;
-    Fond_out_BG1__Image = NULL;
-    Fond_out_BG2__Image = NULL;
     SDL_DestroyRenderer(renderPopup);
     SDL_DestroyWindow(pop_up);
     pop_up = NULL;
     renderPopup = NULL;
-    timer_suspendu = 0.0f;
-    phase_saut = 0;
+
+    Fond_out.x = 0.0f;  Fond_DUPP_out.x = 1099.0f;
+    Forground_out.x = 0.0f;  Forground_out_DUPP.x = 1099.0f;
+    bunny_frame = 1;  bunny_timmer = 0.0f;
+    timer_suspendu = 0.0f;  phase_saut = 0;
     bunny_walk.y = SOL;
     out_ouvert = 0;
 }
@@ -144,6 +150,9 @@ void confirmer_arret_close(void)
     SDL_DestroyTexture(Message_arret_promenade_image);
     SDL_DestroyRenderer(render_pop_up_out);
     SDL_DestroyWindow(pop_up_out);
+    quitter_YES_image = NULL;
+    quitter_NON_image = NULL;
+    Message_arret_promenade_image = NULL;
     pop_up_out = NULL;
     render_pop_up_out = NULL;
     arreter_out = 0;
