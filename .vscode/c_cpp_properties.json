@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "name": "Linux",
+            "compilerPath": "/usr/bin/gcc",
+            "intelliSenseMode": "linux-gcc-x64",
+            "cStandard": "c17",
+            "includePath": [
+                "${env:HOME}/.local/opt/productivity-pet-deps/include"
+            ]
+        }
+    ],
+    "version": 4
+}

@@ -1,273 +1,234 @@
 #include <stdio.h>
 #include <SDL3/SDL.h>
-#include <SDL3_ttf/SDL_ttf.h>
+#include <SDL3/SDL_main.h>
 #include <SDL3_image/SDL_image.h>
 
+enum { WIDTH = 480, HEIGHT = 900, GARDEN_WIDTH = 1099, FOCUS_MS = 25 * 60 * 1000 };
+typedef enum { HOME, POMODORO, GARDEN, TODO, SHOP, DRESS_UP } Screen;
+
+typedef struct {
+    Screen screen;
+    Uint64 focus_end;
+    unsigned focus_points;
+    float garden_scroll;
+} Game;
+
+typedef enum {
+    HOME_BG, GARDEN_BG, GARDEN_TILES, TIMER_ICON, TODO_ICON, SHOP_ICON,
+    SLEEP_ICON, FOOD_ICON, CLOTHES_ICON, GARDEN_ICON, IMAGE_COUNT
+} Image;
+
+static const char *const image_files[IMAGE_COUNT] = {
+    [HOME_BG] = "Background.png", [GARDEN_BG] = "out_fond.png", [GARDEN_TILES] = "outside.png",
+    [TIMER_ICON] = "pomodoro_icone.png", [TODO_ICON] = "To_Do_List_Icone.png",
+    [SHOP_ICON] = "Shop_Icone.png", [SLEEP_ICON] = "sleep_icone.png", [FOOD_ICON] = "feed_icone.png",
+    [CLOTHES_ICON] = "clothe_icone.png", [GARDEN_ICON] = "outside_icone.png"
+};
+
+static const struct {
+    Image image;
+    SDL_FRect rect;
+    Screen screen;
+    SDL_Keycode key;
+} home_icons[] = {
+    {TIMER_ICON,   {410,  75, 60, 60}, POMODORO, SDLK_P},
+    {TODO_ICON,    {410, 150, 60, 60}, TODO,     SDLK_T},
+    {SHOP_ICON,    {410, 225, 60, 60}, SHOP,     SDLK_S},
+    {SLEEP_ICON,   { 40, 800, 70, 70}, HOME,     0},
+    {FOOD_ICON,    {150, 800, 70, 70}, HOME,     0},
+    {CLOTHES_ICON, {260, 800, 70, 70}, DRESS_UP, SDLK_D},
+    {GARDEN_ICON,  {370, 800, 70, 70}, GARDEN,   SDLK_G}
+};
+
+static const char *const screen_names[] = {
+    [POMODORO] = "Pomodoro", [TODO] = "To-do", [SHOP] = "Shop", [DRESS_UP] = "Dress-up"
+};
+static const SDL_FRect back_button = {16, 16, 108, 48};
+static const SDL_FRect focus_button = {32, 246, 208, 48};
+
+static void finish_focus_if_due(Game *game, Uint64 now)
+{
+    if (game->focus_end && now >= game->focus_end) {
+        game->focus_end = 0;
+        ++game->focus_points;
+    }
+}
+
+static void start_focus(Game *game, Uint64 now)
+{
+    finish_focus_if_due(game, now);
+    if (!game->focus_end)
+        game->focus_end = now + FOCUS_MS;
+}
+
+static bool handle_event(Game *game, const SDL_Event *event, Uint64 now)
+{
+    if (event->type == SDL_EVENT_QUIT || event->type == SDL_EVENT_WINDOW_CLOSE_REQUESTED)
+        return false;
+
+    SDL_Keycode key = 0;
+    SDL_FPoint mouse;
+    const bool click = event->type == SDL_EVENT_MOUSE_BUTTON_DOWN && event->button.button == SDL_BUTTON_LEFT;
+    if (click)
+        mouse = (SDL_FPoint){event->button.x, event->button.y};
+    else if (event->type == SDL_EVENT_KEY_DOWN && !event->key.repeat)
+        key = event->key.key;
+    else
+        return true;
+
+    if (game->screen == HOME) {
+        if (key == SDLK_ESCAPE)
+            return false;
+        for (size_t i = 0; i < SDL_arraysize(home_icons); ++i) {
+            if (home_icons[i].screen != HOME &&
+                (key == home_icons[i].key || (click && SDL_PointInRectFloat(&mouse, &home_icons[i].rect)))) {
+                game->screen = home_icons[i].screen;
+                break;
+            }
+        }
+    } else if (key == SDLK_ESCAPE || (click && SDL_PointInRectFloat(&mouse, &back_button))) {
+        game->screen = HOME;
+    } else if (game->screen == POMODORO &&
+               (key == SDLK_RETURN || key == SDLK_SPACE || (click && SDL_PointInRectFloat(&mouse, &focus_button)))) {
+        start_focus(game, now);
+    }
+    return true;
+}
+
+static void update_game(Game *game, Uint64 now, float dt)
+{
+    finish_focus_if_due(game, now);
+    if (game->screen == GARDEN)
+        game->garden_scroll = SDL_fmodf(game->garden_scroll + 150.0f * dt, GARDEN_WIDTH);
+}
+
+static bool load_assets(SDL_Renderer *renderer, SDL_Texture *images[IMAGE_COUNT])
+{
+    for (size_t i = 0; i < IMAGE_COUNT; ++i) {
+        images[i] = IMG_LoadTexture(renderer, image_files[i]);
+        if (!images[i]) {
+            fprintf(stderr, "Could not load %s: %s\n", image_files[i], SDL_GetError());
+            return false;
+        }
+    }
+    return true;
+}
+
+static void draw_label(SDL_Renderer *renderer, float x, float y, float scale, const char *text)
+{
+    /* shortcut: ASCII prototype labels, switch to a real font for localization. */
+    SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+    SDL_SetRenderScale(renderer, scale, scale);
+    SDL_RenderDebugText(renderer, x / scale, y / scale, text);
+    SDL_SetRenderScale(renderer, 1, 1);
+}
+
+static void draw_button(SDL_Renderer *renderer, const SDL_FRect *rect, const char *text)
+{
+    SDL_SetRenderDrawColor(renderer, 25, 41, 61, 255);
+    SDL_RenderFillRect(renderer, rect);
+    draw_label(renderer, rect->x + 12, rect->y + 16, 2, text);
+}
+
+static bool draw_game(SDL_Renderer *renderer, SDL_Texture *const images[IMAGE_COUNT], const Game *game, Uint64 now)
+{
+    SDL_SetRenderDrawColor(renderer, 35, 49, 71, 255);
+    SDL_RenderClear(renderer);
+
+    if (game->screen == HOME) {
+        SDL_RenderTexture(renderer, images[HOME_BG], NULL, NULL);
+        for (size_t i = 0; i < SDL_arraysize(home_icons); ++i)
+            SDL_RenderTexture(renderer, images[home_icons[i].image], NULL, &home_icons[i].rect);
+
+        SDL_SetRenderDrawColor(renderer, 25, 41, 61, 255);
+        SDL_RenderFillRect(renderer, &(SDL_FRect){0, 872, WIDTH, 28});
+        char points[32];
+        snprintf(points, sizeof points, "Pet focus points: %u", game->focus_points);
+        draw_label(renderer, 16, 876, 1, points);
+        draw_label(renderer, 16, 888, 1, "P Timer   G Garden   T To-do   S Shop   D Dress-up");
+    } else if (game->screen == GARDEN) {
+        SDL_RenderTexture(renderer, images[GARDEN_BG], NULL, NULL);
+        SDL_FRect tile = {-game->garden_scroll, 200, GARDEN_WIDTH, 371};
+        SDL_RenderTexture(renderer, images[GARDEN_TILES], NULL, &tile);
+        tile.x += GARDEN_WIDTH;
+        SDL_RenderTexture(renderer, images[GARDEN_TILES], NULL, &tile);
+    } else {
+        draw_label(renderer, 32, 112, 3, screen_names[game->screen]);
+        if (game->screen == POMODORO) {
+            const Uint64 ms = game->focus_end ? (game->focus_end > now ? game->focus_end - now : 0) : FOCUS_MS;
+            const unsigned seconds = (unsigned)((ms + 999) / 1000);
+            char time[16];
+            snprintf(time, sizeof time, "%02u:%02u", seconds / 60, seconds % 60);
+            draw_label(renderer, 32, 168, 6, time);
+            if (!game->focus_end) {
+                draw_button(renderer, &focus_button, "Start focus");
+                if (game->focus_points)
+                    draw_label(renderer, 32, 320, 2, "Session complete: +1 point");
+            } else {
+                draw_label(renderer, 32, 256, 2, "Focus in progress");
+            }
+        } else {
+            draw_label(renderer, 32, 168, 2, "Not implemented yet");
+        }
+    }
+
+    if (game->screen != HOME)
+        draw_button(renderer, &back_button, "Back");
+    return SDL_RenderPresent(renderer);
+}
 
 int main(int argc, char *argv[])
 {
-    /*Initialisation et detection d'erreures de demarage :*/
-    
-    if(!SDL_Init(SDL_INIT_VIDEO))
-    {
-        printf("erreur initialisation %s: \n", SDL_GetError());
-        SDL_Quit();
+    (void)argc;
+    (void)argv;
+    if (!SDL_Init(SDL_INIT_VIDEO)) {
+        fprintf(stderr, "SDL init failed: %s\n", SDL_GetError());
         return 1;
     }
 
-    const int windowW = 480, windowH = 900;
-
-    SDL_Window *window = SDL_CreateWindow("Maquette :", windowW, windowH, SDL_WINDOW_BORDERLESS);
-    if(!window)
-    {
-        printf("erreur window : %s \n", SDL_GetError());
-        SDL_Quit();
-        return 1;
+    SDL_Window *window = NULL;
+    SDL_Renderer *renderer = NULL;
+    SDL_Texture *images[IMAGE_COUNT] = {0};
+    int status = 1;
+    if (!SDL_CreateWindowAndRenderer("Productivity Pet", WIDTH, HEIGHT, SDL_WINDOW_RESIZABLE, &window, &renderer) ||
+        !SDL_SetRenderLogicalPresentation(renderer, WIDTH, HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX)) {
+        fprintf(stderr, "Could not set up the window: %s\n", SDL_GetError());
+        goto cleanup;
     }
+    if (!load_assets(renderer, images))
+        goto cleanup;
 
-    SDL_Renderer *render = SDL_CreateRenderer(window, NULL);
-    if(!render)
-    {
-        printf("erreur renderer : %s \n", SDL_GetError());
-        SDL_DestroyWindow(window);
-        SDL_Quit();
-        return 1;
-    }
-
-    /*Variables boucle running : */
-
-    const float vitesse = 150.0f;
-    Uint64 avant = SDL_GetTicks();
-
-    int run = 1, pomme_ouvert = 0, List_ouvert = 0, shop_ouvert = 0, out_ouvert = 0, clothe_ouvert = 0;
-    float espace_bord_icone_x = 410.0f;
-    const SDL_FRect Fond_Acceuil = {0.0f, 0.0f, 480.0f, 900.0f}, icone_shop = {espace_bord_icone_x, 225.0f, 60.0f, 60.0f}, icone_pomodoro = {espace_bord_icone_x, 75.0f, 60.0f, 60.0f}, icone_list = {espace_bord_icone_x, 150.0f, 60.0f, 60.0f};
-    SDL_FRect Fond_out_BG = {0.0f, 0.0f, 480.0f, 900.0f}, Fond_out = {0.0f, 200.0f, 1099.0f, 371.0f}, Fond_DUPP_out = {1099.0f, 200.0f, 1099.0f, 371.0f}, icone_sleep = {40.0f, 800.0f, 70.0f, 70.0f}, icone_eat = {150.0f, 800.0f, 70.0f, 70.0f}, icone_clothe = {260.0f, 800.0f, 70.0f, 70.0f}, icone_out = {370.0f, 800.0f, 70.0f, 70.0f}, bandroll_scroll = {0.0f, 440.0f, 480.0f, 380.0f};
-    SDL_SetRenderVSync(render, 1);
-
-    SDL_Window *POMMODORO = NULL, *LIST = NULL, *SHOP = NULL, *OUT = NULL, *CLOTHE = NULL;
-    SDL_Renderer *renderPOMME = NULL, *renderLIST = NULL, *renderSHOP = NULL, *renderOUT = NULL, *renderCLOTHE = NULL;
-
-    SDL_Texture *Fond_out_BG__Image = NULL, *Fond_Acceuil_Image = IMG_LoadTexture(render, "background.png"), *Fond_OUT_image = NULL, *Fond_OUT_DUPP_image = NULL, *icone_to_do_list_Image = IMG_LoadTexture(render, "To_Do_List_Icone.png"), *Icone_Shop_Image = IMG_LoadTexture(render, "Shop_Icone.png"), *Pomodoro_icone_Image = IMG_LoadTexture(render, "pomodoro_icone.png"), *separateur_image = IMG_LoadTexture(render, "separateur.png");
-    SDL_Texture *icone_sleep_Image = IMG_LoadTexture(render, "sleep_icone.png"), *icone_eat_Image = IMG_LoadTexture(render, "feed_icone.png"), *icone_clothe_Image = IMG_LoadTexture(render, "clothe_icone.png"), *icone_out_Image = IMG_LoadTexture(render, "outside_icone.png"), *bandroll_scroll_Image = IMG_LoadTexture(render, "scroll_down.png");
-    if (!Fond_Acceuil_Image || !icone_to_do_list_Image || !Pomodoro_icone_Image || !Icone_Shop_Image || !icone_sleep_Image || !icone_eat_Image || !icone_clothe_Image || !icone_out_Image || !bandroll_scroll_Image )
-    {
-        printf("erreur texture : %s \n", SDL_GetError());
-        SDL_DestroyRenderer(render);
-        SDL_DestroyWindow(window);
-        SDL_Quit();
-        return 1;
-    }
-
-    /*Boucle running : */
-
-    while(run == 1)
-    {
-        /*1) Evenements : */
-
+    const bool vsync = SDL_SetRenderVSync(renderer, 1);
+    Game game = {0};
+    Uint64 previous = SDL_GetTicks();
+    bool running = true;
+    while (running) {
+        const Uint64 now = SDL_GetTicks();
         SDL_Event event;
-        while(SDL_PollEvent(&event))
-        {
-            /*Pour fermer avec la touche esc : */
-            if ((event.type == SDL_EVENT_QUIT) || ((event.type == SDL_EVENT_KEY_DOWN) && (event.key.key == SDLK_ESCAPE)))
-            {
-                /*Si la fenetre pomodoro/list/shop ouerte on la ferme dabord : */
-                if(pomme_ouvert && event.key.windowID == SDL_GetWindowID(POMMODORO))
-                {
-                    SDL_DestroyRenderer(renderPOMME);
-                    SDL_DestroyWindow(POMMODORO);
-                    POMMODORO = NULL;
-                    renderPOMME = NULL;
-                    pomme_ouvert = 0;
-                }
-
-                else if(List_ouvert && event.key.windowID == SDL_GetWindowID(LIST))
-                {
-                    SDL_DestroyRenderer(renderLIST);
-                    SDL_DestroyWindow(LIST);
-                    LIST = NULL;
-                    renderLIST = NULL;
-                    List_ouvert = 0;
-                }
-
-                else if(shop_ouvert && event.key.windowID == SDL_GetWindowID(SHOP))
-                {
-                    SDL_DestroyRenderer(renderSHOP);
-                    SDL_DestroyWindow(SHOP);
-                    SHOP = NULL;
-                    renderSHOP = NULL;
-                    shop_ouvert = 0;
-                }
-
-                else if(clothe_ouvert && event.key.windowID == SDL_GetWindowID(CLOTHE))
-                {
-                    SDL_DestroyRenderer(renderCLOTHE);
-                    SDL_DestroyWindow(CLOTHE);
-                    CLOTHE = NULL;
-                    renderCLOTHE = NULL;
-                    clothe_ouvert = 0;
-                }
-
-                else if(out_ouvert && event.key.windowID == SDL_GetWindowID(OUT))
-                {
-                    SDL_DestroyTexture(Fond_OUT_image);
-                    SDL_DestroyTexture(Fond_OUT_DUPP_image);
-                    SDL_DestroyTexture(Fond_out_BG__Image);
-                    Fond_OUT_image = NULL;
-                    Fond_OUT_DUPP_image = NULL;
-                    Fond_out_BG__Image = NULL;
-                    SDL_DestroyRenderer(renderOUT);
-                    SDL_DestroyWindow(OUT);
-                    OUT = NULL;
-                    renderOUT = NULL;
-                    out_ouvert = 0;
-                }
-                else
-                {
-                    /*Sinn on ferme la fenetre principale : */
-                    run = 0;
-                }
-            }
-
-
-            /*Associer les cliques a l'ouverture d'icones : */
-            if ((event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) && (event.button.button == SDL_BUTTON_LEFT) && (event.button.windowID == SDL_GetWindowID(window)))
-            {
-                SDL_FPoint Souris = {event.button.x, event.button.y};
-                if (SDL_PointInRectFloat(&Souris, &icone_pomodoro) && (pomme_ouvert == 0))
-                {
-                    POMMODORO = SDL_CreateWindow("Pommodoro :", 480, 900, SDL_WINDOW_BORDERLESS);
-                    renderPOMME = SDL_CreateRenderer(POMMODORO, NULL);
-                    pomme_ouvert = 1;
-                }
-
-                if (SDL_PointInRectFloat(&Souris, &icone_list) && (List_ouvert == 0))
-                {
-                    LIST = SDL_CreateWindow("TO-DO :", 400, 400, 0);
-                    renderLIST = SDL_CreateRenderer(LIST, NULL);
-                    List_ouvert = 1;
-                }
-
-                if (SDL_PointInRectFloat(&Souris, &icone_shop) && (shop_ouvert == 0))
-                {
-                    SHOP = SDL_CreateWindow("SHOP :", 400, 400, 0);
-                    renderSHOP = SDL_CreateRenderer(SHOP, NULL);
-                    shop_ouvert = 1;
-                }
-
-                if (SDL_PointInRectFloat(&Souris, &icone_clothe) && (clothe_ouvert == 0))
-                {
-                    CLOTHE = SDL_CreateWindow("DRESS-UP :", 400, 400, 0);
-                    renderCLOTHE = SDL_CreateRenderer(CLOTHE, NULL);
-                    clothe_ouvert = 1;
-                }
-
-                if (SDL_PointInRectFloat(&Souris, &icone_out) && (out_ouvert == 0))
-                {
-                    OUT = SDL_CreateWindow("OUTSIDE :", 480, 900, SDL_WINDOW_BORDERLESS);
-                    renderOUT = SDL_CreateRenderer(OUT, NULL);
-                    Fond_out_BG__Image = IMG_LoadTexture(renderOUT, "out_fond.png");
-                    Fond_OUT_image = IMG_LoadTexture(renderOUT, "outside.png");
-                    Fond_OUT_DUPP_image = IMG_LoadTexture(renderOUT, "outside.png"); 
-                    if(!Fond_OUT_image || !Fond_OUT_DUPP_image)
-                    {
-                        printf("erreur texture outside : %s \n", SDL_GetError());
-                    }
-                    out_ouvert = 1;
-                }
-            }
+        while (running && SDL_PollEvent(&event)) {
+            if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && !SDL_ConvertEventToRenderCoordinates(renderer, &event))
+                continue;
+            running = handle_event(&game, &event, now);
         }
+        if (!running)
+            break;
 
-
-
-        /*4) Dessin de la page d'acceuil : */
-
-        SDL_RenderTexture(render, Fond_Acceuil_Image, NULL, &Fond_Acceuil);
-
-        SDL_RenderTexture(render, Icone_Shop_Image, NULL, &icone_shop);
-        SDL_RenderTexture(render, icone_to_do_list_Image, NULL, &icone_list);
-        SDL_RenderTexture(render, Pomodoro_icone_Image, NULL, &icone_pomodoro);
-
-        
-        SDL_RenderTexture(render, icone_clothe_Image, NULL, &icone_clothe);
-        SDL_RenderTexture(render, icone_eat_Image, NULL, &icone_eat);
-        SDL_RenderTexture(render, icone_out_Image, NULL, &icone_out);
-        SDL_RenderTexture(render, icone_sleep_Image, NULL, &icone_sleep);
-
-        
-
-        SDL_RenderPresent(render);
-
-        Uint64 mtn = SDL_GetTicks();
-        float dt = (mtn - avant)/1000.0f;
-        avant = mtn;
-
-        /*Exemple de dessin sur les fenetres d'icones : */
-        if(pomme_ouvert)
-        {
-        SDL_SetRenderDrawColor(renderPOMME, 200, 60, 60, 255);
-        SDL_RenderClear(renderPOMME);
-        SDL_RenderPresent(renderPOMME);
+        update_game(&game, now, (now - previous) / 1000.0f);
+        previous = now;
+        if (!draw_game(renderer, images, &game, now)) {
+            fprintf(stderr, "Could not present a frame: %s\n", SDL_GetError());
+            goto cleanup;
         }
-        if(out_ouvert)
-        {
-        SDL_RenderTexture(renderOUT, Fond_out_BG__Image, NULL, &Fond_out_BG);
-        SDL_RenderTexture(renderOUT, Fond_OUT_DUPP_image, NULL, &Fond_DUPP_out);
-        SDL_RenderTexture(renderOUT, Fond_OUT_image, NULL, &Fond_out);
-        SDL_RenderPresent(renderOUT);
-        if (Fond_out.x >= -1099)
-            {
-                Fond_out.x -= vitesse * dt;
-            }
-        else if (Fond_out.x < -1099)
-            {
-                Fond_out.x = 0;
-            }
-        if (Fond_DUPP_out.x >= 0)
-            {
-                Fond_DUPP_out.x -= vitesse * dt;
-            }
-        else if (Fond_DUPP_out.x < 0)
-            {
-                Fond_DUPP_out.x = 1099;
-            }
-        }
+        if (!vsync)
+            SDL_Delay(16);
     }
+    status = 0;
 
-
-
-    /* ¤ Nettoyage : */
-
-    SDL_DestroyTexture(Fond_Acceuil_Image);
-    if(pomme_ouvert)
-    {
-        SDL_DestroyRenderer(renderPOMME);
-        SDL_DestroyWindow(POMMODORO);
-    }
-    if(List_ouvert)
-    {
-        SDL_DestroyRenderer(renderLIST);
-        SDL_DestroyWindow(LIST);
-    }
-    if(clothe_ouvert)
-    {
-        SDL_DestroyRenderer(renderCLOTHE);
-        SDL_DestroyWindow(CLOTHE);
-    }
-    if(shop_ouvert)
-    {
-        SDL_DestroyRenderer(renderSHOP);
-        SDL_DestroyWindow(SHOP);
-    }
-    if(out_ouvert)
-    {
-        SDL_DestroyTexture(Fond_OUT_image);
-        SDL_DestroyRenderer(renderOUT);
-        SDL_DestroyWindow(OUT);
-    }
-    SDL_DestroyRenderer(render);
-    SDL_DestroyWindow(window);
+cleanup:
+    if (renderer)
+        SDL_DestroyRenderer(renderer);
+    if (window)
+        SDL_DestroyWindow(window);
     SDL_Quit();
-
-    return 0;
+    return status;
 }
