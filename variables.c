@@ -1,15 +1,10 @@
 #include "variables.h"
 #include <SDL3_image/SDL_image.h>
 
-static const float SOL          = 475.0f;   
-static const float HAUTEUR_MAX  = 360.0f;   
-static const float vitesse_saut = 400.0f;   
-static int phase_saut = 0;
-float timer_suspendu = 0.0f;
 
 int finni = 0, arreter_out = 0, run = 1, pomme_ouvert = 0,
     List_ouvert = 0, shop_ouvert = 0, out_ouvert = 0,
-    clothe_ouvert = 0, promenade = 0, bunny_frame = 1, jump = 0;
+    clothe_ouvert = 0, promenade = 0, bunny_frame = 1;
 float bunny_timmer = 0.0f;
 
 SDL_Window *pop_up_out = NULL;
@@ -54,9 +49,9 @@ SDL_FRect progression_rose_rose_OUT = {32.0f, 755.0f, 5.0f, 15.0f},
           bunny_walk = {190.0f, 475.0f, 100.0f, 100.0f},
           button_jump = {205.0f, 670.0f, 70.0f, 70.0f};
 
-          void progression_barre(const float v_progression, int progres, float dt)
+          void progression_barre(const float v_progression, int *progres, float dt)
           {
-              if ((progression_rose_OUT.x <= 435) && (progres == 1))
+              if ((progression_rose_OUT.x <= 435) && (*progres == 1))
               {
                   progression_rose_rose_OUT.w += v_progression * dt;
                   progression_rose_OUT.x += v_progression * dt;
@@ -65,12 +60,12 @@ SDL_FRect progression_rose_rose_OUT = {32.0f, 755.0f, 5.0f, 15.0f},
             {
                 progression_rose_rose_OUT.w = 5.0f;
                 progression_rose_OUT.x = 28.0f;
-                progres = 0;
+                *progres = 0;
                 finni = 1;
             }
             else
             {
-                progres = 0;
+                *progres = 0;
             }
           }
 

@@ -12,7 +12,7 @@
 
 extern int finni, arreter_out, run, pomme_ouvert,
        List_ouvert, shop_ouvert, out_ouvert,
-       clothe_ouvert, promenade, bunny_frame, jump;
+       clothe_ouvert, promenade, bunny_frame;
 extern float bunny_timmer;
 extern float timer_suspendu;
 
@@ -27,10 +27,11 @@ extern SDL_Renderer *renderPopup;
 extern SDL_Event event;
 
 /*fonctions : */
-void progression_barre(const float, int, float);
+void progression_barre(const float, int *, float);
 void promenade_finnie(SDL_FRect, int);
 void fermer_promenade_finnie(void);
-void fermer_promenade_finnie(void);
+SDL_Texture *charger(SDL_Renderer *r, const char *fichier);
+
 /* out : */
 extern SDL_Texture *Forground_out_image, *Forground_out_DUPP_image, *Fond_OUT_image, *Fond_OUT_DUPP_image, *progression_rose_carre_OUT_Image,
                    *progression_rose_OUT_fix_Image, *progression_rose_OUT_Image,

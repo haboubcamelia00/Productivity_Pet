@@ -8,6 +8,7 @@
 
 int main(int argc, char *argv[])
 {
+    (void)argc; (void)argv;
     /*Initialisation de SDL3 et detection d'erreures de demarage :*/
     if(!SDL_Init(SDL_INIT_VIDEO))
     {
@@ -47,6 +48,7 @@ int main(int argc, char *argv[])
     }
     
     /*Boucle principale du jeu : */
+    SDL_SetRenderVSync(render_acceuil, 1);
     while(run == 1)
     {
         while(SDL_PollEvent(&event))
@@ -135,13 +137,11 @@ int main(int argc, char *argv[])
                 if (SDL_PointInRectFloat(&Souris, &button_jump) && (pop_up) && (promenade) && (event.button.windowID == SDL_GetWindowID(pop_up)))
                 {
                    bunny_demander_saut();
-                   SDL_RenderTexture(renderPopup, button_jump_image[1], NULL, &button_jump);
                 }
             }
             if ((out_ouvert) && (promenade) && ((event.type == SDL_EVENT_KEY_DOWN) && (event.key.key == SDLK_SPACE)) && !event.key.repeat)
                 {
                     bunny_demander_saut();
-                    SDL_RenderTexture(renderPopup, button_jump_image[1], NULL, &button_jump);
                 }
 
         }
@@ -175,7 +175,7 @@ int main(int argc, char *argv[])
         {
             dessin_out(dt);
         }
-        progression_barre(vitesse_progression_OUT, promenade, dt);
+        progression_barre(vitesse_progression_OUT, &promenade, dt);
         promenade_finnie(progression_rose_rose_OUT, finni);
         
     }
@@ -193,20 +193,13 @@ int main(int argc, char *argv[])
     SDL_DestroyTexture(icone_clothe_Image);
     SDL_DestroyTexture(icone_out_Image);
 
-    /* Textures de la fenetre OUT (SDL_DestroyTexture(NULL) est sans danger) : */
-    SDL_DestroyTexture(Fond_OUT_image);
-    SDL_DestroyTexture(Fond_OUT_DUPP_image);
-    SDL_DestroyTexture(progression_rose_carre_OUT_Image);
-    SDL_DestroyTexture(progression_rose_OUT_fix_Image);
-    SDL_DestroyTexture(progression_rose_OUT_Image);
-    SDL_DestroyTexture(Barre_de_dvp_vide_bleu_OUT_Image);
-    SDL_DestroyTexture(Quitter_out_Image);
-    SDL_DestroyTexture(Fond_out_BG1__Image);
-    SDL_DestroyTexture(Fond_out_BG2__Image);
-
-    /* Popup encore ouvert : */
-    if (renderPopup) SDL_DestroyRenderer(renderPopup);
-    if (pop_up) SDL_DestroyWindow(pop_up);
+    if (out_ouvert)    close_out();
+    if (pomme_ouvert)  close_POMME();
+    if (List_ouvert)   close_list();
+    if (shop_ouvert)   close_shop();
+    if (clothe_ouvert) close_clothe();
+    if (arreter_out)   confirmer_arret_close();
+    else if (pop_up_out) fermer_promenade_finnie();
 
     /* Fenetre principale : */
     SDL_DestroyRenderer(render_acceuil);
