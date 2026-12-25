@@ -116,6 +116,19 @@ int main(int argc, char *argv[])
             if ((event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) && (event.button.button == SDL_BUTTON_LEFT))
             {
                 SDL_FPoint Souris = {event.button.x, event.button.y};
+                if (SDL_PointInRectFloat(&Souris, &easy) && (out_ouvert) && (promenade) && (event.button.windowID == SDL_GetWindowID(pop_up)))
+                {
+                    difficulte = 1;
+                }
+                else if (SDL_PointInRectFloat(&Souris, &medium) && (out_ouvert) && (promenade) && (event.button.windowID == SDL_GetWindowID(pop_up)))
+                {
+                    difficulte = 2;
+                }
+                else if (SDL_PointInRectFloat(&Souris, &high) && (out_ouvert) && (promenade) && (event.button.windowID == SDL_GetWindowID(pop_up)))
+                {
+                    difficulte = 3;
+                }
+
                 if (SDL_PointInRectFloat(&Souris, &Quitter_out) && (out_ouvert) && (promenade) && (event.button.windowID == SDL_GetWindowID(pop_up)))
                 {
                     confirmer_arret_open();
