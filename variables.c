@@ -4,7 +4,7 @@
 
 int finni = 0, arreter_out = 0, run = 1, pomme_ouvert = 0,
     List_ouvert = 0, shop_ouvert = 0, out_ouvert = 0,
-    clothe_ouvert = 0, promenade = 0, bunny_frame = 1;
+    clothe_ouvert = 0, promenade = 0, bunny_frame = 1, collected = 0, difficulte = 3, haut = 1;
 float bunny_timmer = 0.0f;
 
 SDL_Window *pop_up_out = NULL;
@@ -26,10 +26,11 @@ SDL_Event event;
 SDL_Texture *Forground_out_image = NULL, *Forground_out_DUPP_image = NULL, *Fond_OUT_image = NULL, *Fond_OUT_DUPP_image = NULL, *progression_rose_carre_OUT_Image = NULL,
             *progression_rose_OUT_fix_Image = NULL, *progression_rose_OUT_Image = NULL,
             *Barre_de_dvp_vide_bleu_OUT_Image = NULL, *Quitter_out_Image = NULL,
-            *Fond_out_BG1__Image = NULL, *Fond_out_BG2__Image = NULL, 
-            *Message_arret_promenade_image = NULL, *quitter_NON_image = NULL, 
+            *Fond_out_BG1__Image = NULL, *Fond_out_BG2__Image = NULL,
+            *Message_arret_promenade_image = NULL, *quitter_NON_image = NULL,
             *quitter_YES_image = NULL, *finni_image = NULL, *bunny_walk_image[6],
-            *button_jump_image[2] = {NULL, NULL};
+            *button_jump_image[2] = {NULL, NULL}, *token_to_collect = NULL, *food_to_collect = NULL,
+            *difficulte_image[2] = {NULL, NULL, NULL};
 
 SDL_FRect progression_rose_rose_OUT = {32.0f, 755.0f, 5.0f, 15.0f},
           progression_rose_OUT_fix = {28.0f, 755.0f, 15.0f, 15.0f},
@@ -43,30 +44,34 @@ SDL_FRect progression_rose_rose_OUT = {32.0f, 755.0f, 5.0f, 15.0f},
           Fond_out = {0.0f, 260.0f, 1099.0f, 371.0f},
           Fond_DUPP_out = {1099.0f, 260.0f, 1099.0f, 371.0f},
           Message_arret_promenade = {0.0f, 0.0f, 480.0f, 900.0f},
-          quitter_NON = {280.0f, 350.0f, 100.0f, 50.0f},
-          quitter_YES = {100.0f, 350.0f, 100.0f, 50.0f},
+          quitter_NON = {280.0f, 400.0f, 100.0f, 50.0f},
+          quitter_YES = {100.0f, 400.0f, 100.0f, 50.0f},
           finni_rec = {0.0f, 0.0f, 480.0f, 900.0f},
           bunny_walk = {190.0f, 475.0f, 100.0f, 100.0f},
-          button_jump = {205.0f, 670.0f, 70.0f, 70.0f};
+          button_jump = {205.0f, 670.0f, 70.0f, 70.0f},
+          to_collect_out = {900.0f, 400.0f, 30.0f, 30.0f},
+          easy = {30.0f, 400.0f, 120.0f, 60.0f},
+          medium = {180.0f, 400.0f, 120.0f, 60.0f},
+          high = {330.0f, 400.0f, 120.0f, 60.0f};
 
-          void progression_barre(const float v_progression, int *progres, float dt)
-          {
-              if ((progression_rose_OUT.x <= 435) && (*progres == 1))
-              {
-                  progression_rose_rose_OUT.w += v_progression * dt;
-                  progression_rose_OUT.x += v_progression * dt;
-              }
-            else if ((progression_rose_OUT.x>435))
-            {
-                progression_rose_rose_OUT.w = 5.0f;
-                progression_rose_OUT.x = 28.0f;
-                *progres = 0;
-                finni = 1;
-            }
-            else
-            {
-                *progres = 0;
-            }
+void progression_barre(const float v_progression, int *progres, float dt)
+{
+    if ((progression_rose_OUT.x <= 435) && (*progres == 1))
+    {
+        progression_rose_rose_OUT.w += v_progression * dt;
+        progression_rose_OUT.x += v_progression * dt;
+    }
+    else if ((progression_rose_OUT.x > 435))
+    {
+        progression_rose_rose_OUT.w = 5.0f;
+        progression_rose_OUT.x = 28.0f;
+        *progres = 0;
+        finni = 1;
+    }
+    else
+    {
+        *progres = 0;
+    }
           }
 
           void promenade_finnie(SDL_FRect barre_progression, int finni)

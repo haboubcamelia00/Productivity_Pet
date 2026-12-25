@@ -38,6 +38,8 @@ void ouvrir_OUT()
     Forground_out_DUPP_image = IMG_LoadTexture(renderPopup, "outside_forground.png");
     button_jump_image[0] = IMG_LoadTexture(renderPopup, "jump_button_unclicked.png");
     button_jump_image[1] = IMG_LoadTexture(renderPopup, "jump_button_clicked.png");
+    token_to_collect = IMG_LoadTexture(renderPopup, "tokens.png");
+    food_to_collect = IMG_LoadTexture(renderPopup, "food.png");
     if(!Fond_OUT_image || !Fond_OUT_DUPP_image)
     {
         printf("erreur texture outside : %s \n", SDL_GetError());
@@ -69,6 +71,7 @@ void dessin_out(float dt)
         SDL_RenderTexture(renderPopup, button_jump_image[0], NULL, &button_jump);
     }
     animer_bunny(dt);
+    SDL_RenderTexture(renderPopup, token_to_collect, NULL, &to_collect_out);
     SDL_RenderTexture(renderPopup, Forground_out_image, NULL, &Forground_out);
     SDL_RenderTexture(renderPopup, Forground_out_DUPP_image, NULL, &Forground_out_DUPP);
     SDL_RenderPresent(renderPopup);
@@ -84,6 +87,176 @@ void dessin_out(float dt)
             Fond_out.x = 0;
             Forground_out.x = 0;
         }
+    if(SDL_HasRectIntersectionFloat(&bunny_walk, &to_collect_out))
+    {
+        to_collect_out.x = -to_collect_out.w;
+    }
+
+    /* Partie jouable de OUT en trois niveau de difficulté : */
+    if(difficulte == 1)
+    {
+        if ((to_collect_out.x <= 900) && (to_collect_out.x > - 900))
+        {
+            to_collect_out.x -= vitesse_collect * dt;
+        }
+        else 
+        {
+            to_collect_out.x = 900;
+        }
+    }
+
+    else if (difficulte == 2)
+    {
+        /*mvt token*/
+        if ((to_collect_out.x <= 750) && (to_collect_out.x > - 750))
+        {
+            to_collect_out.x -= vitesse_collect * dt;
+        }
+        else 
+        {
+            to_collect_out.x = 750;
+        }
+
+        /*piege :
+        Phase 1 : le token est dans la premiere moitie de lecran.
+         -- si le lapin saute
+         ----- alors : le token descend
+         -- sinon
+         ----- alors : le token reste en haut
+         Phase 2 : le token est a une distance ou le lapin peut lavoir en sautant
+         -- le token monte pour devenir non atteignable
+         Phase 3  : le token est derriere le lapin
+         -- le token revient a postion d'origine
+         */
+
+        /*Si il y a pas de saut hors la zone de phase 1, le token et en haut */
+        if ((phase_saut == 0) && !((to_collect_out.x <= 480 ) && (to_collect_out.x > 290)))
+        {
+            to_collect_out.y = 400.0f;
+        }
+        /*Dans la phase 1 : */
+        if ((to_collect_out.x <= 480 ) && (to_collect_out.x > 290) )
+        {
+            if(phase_saut==1)
+            {
+                to_collect_out.y = 540.0f;
+            }
+         }
+         /*Dans la phase 2 : */
+         else if ((to_collect_out.x <= 290) && (to_collect_out.x >= 190 - to_collect_out.w ))
+         {
+            if((phase_saut==1) || (phase_saut==2))
+            {
+                to_collect_out.y = 320.0f;
+            }
+            else
+            {
+                to_collect_out.y = 400.0f;
+            }
+         }
+         /*Dans la phase 3 : */
+         else if (to_collect_out.x < 190 - to_collect_out.w)
+         {
+            to_collect_out.y = 400.0f;
+         }
+    }
+
+    
+    else if (difficulte == 3)
+    {
+        /* mvt token : */
+        if ((to_collect_out.x <= 750) && (to_collect_out.x > - 750))
+        {
+            to_collect_out.x -= vitesse_collect * dt;
+        }
+        else 
+        {
+            to_collect_out.x = 750;
+            /*initialise la hauteur du token randomly a 400.0f ou a 540.0f a chaque fin de cycle*/
+            haut = (SDL_rand(2) == 0);
+            to_collect_out.y = haut ? 400.0f : 540.0f;
+
+            /*principe de SDL_rand(2) : elle renvoie 0 ou 1 de facon aleatoire et 
+            la partie ? _ : _ associe la variable a lun des deux chiffres saisis*/
+        }
+
+        /* Piège :  
+        Si le token commence le cycle a y == 400.0f (haut = 1) :
+        -- mm pincipe que difficulté 2
+        Si le token commence le cycle a y == 540.0f (haut = 0) :
+        --Phase 1 : le token est dans la premiere moitie de lecran.
+        ---- si le lapin saute
+        ------- alors : le token monte
+        ---- sinon
+        ------- alors : le token reste en bas
+        --Phase 2 : le token est a une distance ou le lapin peut lavoir
+        ---- le token monte
+        -------- si le lapin saute
+        ------------- alors : le token monte pour devenir non atteignable
+        --Phase 3  : le token est derriere le lapin
+        ---- le token revient a postion d'origine
+        */
+       if(haut == 1)
+       {
+            /* on garde le mm piege qu'avant */
+                    /*Si il y a pas de saut hors la zone de phase 1, le token et en haut */
+            if ((phase_saut == 0) && !((to_collect_out.x <= 480 ) && (to_collect_out.x > 290)))
+            {
+                to_collect_out.y = 400.0f;
+            }
+            /*Dans la phase 1 : */
+            if ((to_collect_out.x <= 480 ) && (to_collect_out.x > 290) )
+            {
+                if((phase_saut==1) || (phase_saut==2))
+                {
+                    to_collect_out.y = 540.0f;
+                }
+            }
+            /*Dans la phase 2 : */
+            else if ((to_collect_out.x <= 290) && (to_collect_out.x >= 190 - to_collect_out.w ))
+            {
+                if((phase_saut==1) || (phase_saut==3))
+                {
+                    to_collect_out.y = 320.0f;
+                }
+            }
+            /*Dans la phase 3 : */
+            else if (to_collect_out.x < bunny_walk.x - to_collect_out.w)
+            {
+                to_collect_out.y = 400.0f;
+            }
+        }
+        else if(haut == 0)
+        {
+            /*Dans la phase 1 : */
+            if ((to_collect_out.x <= 480 ) && (to_collect_out.x > 290) )
+            {
+                if((phase_saut==1))
+                {
+                    to_collect_out.y = 400.0f;
+                }
+            }
+            /*Dans la phase 2 : */
+            else if ((to_collect_out.x <= 290) && (to_collect_out.x >= 185 - to_collect_out.w ))
+            {
+                if(phase_saut==1)
+                {
+                    to_collect_out.y = 320.0f;
+                }
+                else if (phase_saut == 0)
+                {
+                    to_collect_out.y = 400.0f;
+                }
+            }
+            /*Dans la phase 3 : */
+            else if (to_collect_out.x < 185 - to_collect_out.w)
+            {
+                to_collect_out.y = 540.0f;
+            }
+        }
+
+    }
+    
     if (Fond_DUPP_out.x >= 0)
     {
         Fond_DUPP_out.x -= vitesse * dt;

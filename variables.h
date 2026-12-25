@@ -5,6 +5,7 @@
 #include <SDL3/SDL.h>
 
 #define vitesse 150.0f
+#define vitesse_collect 120.0f
 #define vitesse_progression_OUT 0.2f
 #define DUREE_SUSPENDU 0.18f
 
@@ -12,7 +13,8 @@
 
 extern int finni, arreter_out, run, pomme_ouvert,
        List_ouvert, shop_ouvert, out_ouvert,
-       clothe_ouvert, promenade, bunny_frame;
+       clothe_ouvert, promenade, bunny_frame, collected,
+       difficulte, haut;
 extern float bunny_timmer;
 extern float timer_suspendu;
 
@@ -39,12 +41,13 @@ extern SDL_Texture *Forground_out_image, *Forground_out_DUPP_image, *Fond_OUT_im
                    *Fond_out_BG1__Image, *Fond_out_BG2__Image,
                    *Message_arret_promenade_image, *quitter_YES_image,
                    *quitter_NON_image, *finni_image, *bunny_walk_image[6],
-                   *button_jump_image[2];
+                   *button_jump_image[2], *token_to_collect, *food_to_collect, *difficulte_image[2];
 
 extern SDL_FRect progression_rose_rose_OUT, progression_rose_OUT_fix, progression_rose_OUT,
                  Barre_de_dvp_vide_bleu_OUT, Quitter_out, Fond_out_BG1, Fond_out_BG2,
                  Fond_out, Forground_out, Forground_out_DUPP, Fond_DUPP_out, Message_arret_promenade,
-                 quitter_NON, quitter_YES, finni_rec, bunny_walk, button_jump;
+                 quitter_NON, quitter_YES, finni_rec, bunny_walk, button_jump, to_collect_out,
+                 easy, medium, high;
 
       /*fonctions : */
     void ouvrir_OUT(void);

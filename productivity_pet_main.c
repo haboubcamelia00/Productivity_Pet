@@ -49,6 +49,8 @@ int main(int argc, char *argv[])
     
     /*Boucle principale du jeu : */
     SDL_SetRenderVSync(render_acceuil, 1);
+    SDL_SetRenderVSync(render_pop_up_out, 1);
+    SDL_SetRenderVSync(renderPopup, 1);
     while(run == 1)
     {
         while(SDL_PollEvent(&event))
