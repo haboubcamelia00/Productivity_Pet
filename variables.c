@@ -4,7 +4,8 @@
 
 int finni = 0, arreter_out = 0, run = 1, pomme_ouvert = 0,
     List_ouvert = 0, shop_ouvert = 0, out_ouvert = 0,
-    clothe_ouvert = 0, promenade = 0, bunny_frame = 1, collected = 0, difficulte = 3, haut = 1;
+    clothe_ouvert = 0, promenade = 0, bunny_frame = 1, collected = 0,
+    difficulte = 1, haut = 1;
 float bunny_timmer = 0.0f;
 
 SDL_Window *pop_up_out = NULL;
@@ -30,7 +31,7 @@ SDL_Texture *Forground_out_image = NULL, *Forground_out_DUPP_image = NULL, *Fond
             *Message_arret_promenade_image = NULL, *quitter_NON_image = NULL,
             *quitter_YES_image = NULL, *finni_image = NULL, *bunny_walk_image[6],
             *button_jump_image[2] = {NULL, NULL}, *token_to_collect = NULL, *food_to_collect = NULL,
-            *difficulte_image[2] = {NULL, NULL, NULL};
+            *difficulte_image[6] = {NULL, NULL, NULL, NULL, NULL, NULL};
 
 SDL_FRect progression_rose_rose_OUT = {32.0f, 755.0f, 5.0f, 15.0f},
           progression_rose_OUT_fix = {28.0f, 755.0f, 15.0f, 15.0f},
@@ -50,9 +51,9 @@ SDL_FRect progression_rose_rose_OUT = {32.0f, 755.0f, 5.0f, 15.0f},
           bunny_walk = {190.0f, 475.0f, 100.0f, 100.0f},
           button_jump = {205.0f, 670.0f, 70.0f, 70.0f},
           to_collect_out = {900.0f, 400.0f, 30.0f, 30.0f},
-          easy = {30.0f, 400.0f, 120.0f, 60.0f},
-          medium = {180.0f, 400.0f, 120.0f, 60.0f},
-          high = {330.0f, 400.0f, 120.0f, 60.0f};
+          easy = {30.0f, 50.0f, 120.0f, 60.0f},
+          medium = {180.0f, 50.0f, 120.0f, 60.0f},
+          high = {330.0f, 50.0f, 120.0f, 60.0f};
 
 void progression_barre(const float v_progression, int *progres, float dt)
 {

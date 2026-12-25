@@ -41,7 +41,7 @@ extern SDL_Texture *Forground_out_image, *Forground_out_DUPP_image, *Fond_OUT_im
                    *Fond_out_BG1__Image, *Fond_out_BG2__Image,
                    *Message_arret_promenade_image, *quitter_YES_image,
                    *quitter_NON_image, *finni_image, *bunny_walk_image[6],
-                   *button_jump_image[2], *token_to_collect, *food_to_collect, *difficulte_image[2];
+                   *button_jump_image[2], *token_to_collect, *food_to_collect, *difficulte_image[6];
 
 extern SDL_FRect progression_rose_rose_OUT, progression_rose_OUT_fix, progression_rose_OUT,
                  Barre_de_dvp_vide_bleu_OUT, Quitter_out, Fond_out_BG1, Fond_out_BG2,

@@ -40,6 +40,13 @@ void ouvrir_OUT()
     button_jump_image[1] = IMG_LoadTexture(renderPopup, "jump_button_clicked.png");
     token_to_collect = IMG_LoadTexture(renderPopup, "tokens.png");
     food_to_collect = IMG_LoadTexture(renderPopup, "food.png");
+    difficulte_image[0] = IMG_LoadTexture(renderPopup, "button_Easy.png");
+    difficulte_image[1] = IMG_LoadTexture(renderPopup, "button_Medium.png");
+    difficulte_image[2] = IMG_LoadTexture(renderPopup, "button_Hard.png");
+    difficulte_image[3] = IMG_LoadTexture(renderPopup, "button_Easy_clicked.png");
+    difficulte_image[4] = IMG_LoadTexture(renderPopup, "button_Medium_clicked.png");
+    difficulte_image[5] = IMG_LoadTexture(renderPopup, "button_Hard_clicked.png");
+
     if(!Fond_OUT_image || !Fond_OUT_DUPP_image)
     {
         printf("erreur texture outside : %s \n", SDL_GetError());
@@ -74,6 +81,22 @@ void dessin_out(float dt)
     SDL_RenderTexture(renderPopup, token_to_collect, NULL, &to_collect_out);
     SDL_RenderTexture(renderPopup, Forground_out_image, NULL, &Forground_out);
     SDL_RenderTexture(renderPopup, Forground_out_DUPP_image, NULL, &Forground_out_DUPP);
+    SDL_RenderTexture(renderPopup, difficulte_image[0], NULL, &easy);
+    SDL_RenderTexture(renderPopup, difficulte_image[1], NULL, &medium);
+    SDL_RenderTexture(renderPopup, difficulte_image[2], NULL, &high);
+    if (difficulte == 1)
+    {
+        SDL_RenderTexture(renderPopup, difficulte_image[3], NULL, &easy);
+    }
+    else if (difficulte == 2)
+    {
+        SDL_RenderTexture(renderPopup, difficulte_image[4], NULL, &medium);
+    }
+    else if (difficulte == 3)
+    {
+        SDL_RenderTexture(renderPopup, difficulte_image[5], NULL, &high);
+    }
+    
     SDL_RenderPresent(renderPopup);
         
         
