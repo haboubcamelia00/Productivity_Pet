@@ -82,7 +82,7 @@ void progression_barre(const float v_progression, int *progres, float dt)
             {
                 pop_up_out = SDL_CreateWindow("", 480, 900, SDL_WINDOW_BORDERLESS);
                 render_pop_up_out = SDL_CreateRenderer(pop_up_out, NULL);
-                finni_image = IMG_LoadTexture(render_pop_up_out, "promenade_finnie.png");
+                finni_image = IMG_LoadTexture(render_pop_up_out, "images/promenade_finnie.png");
                 SDL_RenderTexture(render_pop_up_out, finni_image, NULL, &finni_rec);
                 SDL_RenderPresent(render_pop_up_out);
             }

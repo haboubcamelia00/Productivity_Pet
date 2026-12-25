@@ -24,28 +24,28 @@ void ouvrir_OUT()
     if (!pop_up) { printf("erreur window : %s\n", SDL_GetError()); return; }
     renderPopup = SDL_CreateRenderer(pop_up, NULL);
     if (!renderPopup) { printf("erreur renderer : %s\n", SDL_GetError()); SDL_DestroyWindow(pop_up); pop_up = NULL; return; }
-    Fond_out_BG2__Image = IMG_LoadTexture(renderPopup, "out_fond2.png");
-    Fond_out_BG1__Image = IMG_LoadTexture(renderPopup, "out_fond.png");
-    Quitter_out_Image = IMG_LoadTexture(renderPopup, "quitter_out.png");
-    progression_rose_OUT_fix_Image = IMG_LoadTexture(renderPopup, "progression_barre_rose.png");
-    progression_rose_OUT_Image = IMG_LoadTexture(renderPopup, "progression_barre_rose.png");
-    progression_rose_carre_OUT_Image = IMG_LoadTexture(renderPopup, "progression_carre_rose.png");
-    Barre_de_dvp_vide_bleu_OUT_Image = IMG_LoadTexture(renderPopup, "Brre_de_pregres_vide.png");
-    Fond_OUT_image = IMG_LoadTexture(renderPopup, "outside.png");
-    Fond_OUT_DUPP_image = IMG_LoadTexture(renderPopup, "outside.png");
+    Fond_out_BG2__Image = IMG_LoadTexture(renderPopup, "images/out_fond2.png");
+    Fond_out_BG1__Image = IMG_LoadTexture(renderPopup, "images/out_fond.png");
+    Quitter_out_Image = IMG_LoadTexture(renderPopup, "images/quitter_out.png");
+    progression_rose_OUT_fix_Image = IMG_LoadTexture(renderPopup, "images/progression_barre_rose.png");
+    progression_rose_OUT_Image = IMG_LoadTexture(renderPopup, "images/progression_barre_rose.png");
+    progression_rose_carre_OUT_Image = IMG_LoadTexture(renderPopup, "images/progression_carre_rose.png");
+    Barre_de_dvp_vide_bleu_OUT_Image = IMG_LoadTexture(renderPopup, "images/Brre_de_pregres_vide.png");
+    Fond_OUT_image = IMG_LoadTexture(renderPopup, "images/outside.png");
+    Fond_OUT_DUPP_image = IMG_LoadTexture(renderPopup, "images/outside.png");
     charger_bunny();
-    Forground_out_image = IMG_LoadTexture(renderPopup, "outside_forground.png");
-    Forground_out_DUPP_image = IMG_LoadTexture(renderPopup, "outside_forground.png");
-    button_jump_image[0] = IMG_LoadTexture(renderPopup, "jump_button_unclicked.png");
-    button_jump_image[1] = IMG_LoadTexture(renderPopup, "jump_button_clicked.png");
-    token_to_collect = IMG_LoadTexture(renderPopup, "tokens.png");
-    food_to_collect = IMG_LoadTexture(renderPopup, "food.png");
-    difficulte_image[0] = IMG_LoadTexture(renderPopup, "button_Easy.png");
-    difficulte_image[1] = IMG_LoadTexture(renderPopup, "button_Medium.png");
-    difficulte_image[2] = IMG_LoadTexture(renderPopup, "button_Hard.png");
-    difficulte_image[3] = IMG_LoadTexture(renderPopup, "button_Easy_clicked.png");
-    difficulte_image[4] = IMG_LoadTexture(renderPopup, "button_Medium_clicked.png");
-    difficulte_image[5] = IMG_LoadTexture(renderPopup, "button_Hard_clicked.png");
+    Forground_out_image = IMG_LoadTexture(renderPopup, "images/outside_forground.png");
+    Forground_out_DUPP_image = IMG_LoadTexture(renderPopup, "images/outside_forground.png");
+    button_jump_image[0] = IMG_LoadTexture(renderPopup, "images/jump_button_unclicked.png");
+    button_jump_image[1] = IMG_LoadTexture(renderPopup, "images/jump_button_clicked.png");
+    token_to_collect = IMG_LoadTexture(renderPopup, "images/tokens.png");
+    food_to_collect = IMG_LoadTexture(renderPopup, "images/food.png");
+    difficulte_image[0] = IMG_LoadTexture(renderPopup, "images/button_Easy.png");
+    difficulte_image[1] = IMG_LoadTexture(renderPopup, "images/button_Medium.png");
+    difficulte_image[2] = IMG_LoadTexture(renderPopup, "images/button_Hard.png");
+    difficulte_image[3] = IMG_LoadTexture(renderPopup, "images/button_Easy_clicked.png");
+    difficulte_image[4] = IMG_LoadTexture(renderPopup, "images/button_Medium_clicked.png");
+    difficulte_image[5] = IMG_LoadTexture(renderPopup, "images/button_Hard_clicked.png");
 
     if(!Fond_OUT_image || !Fond_OUT_DUPP_image)
     {
@@ -330,9 +330,9 @@ void confirmer_arret_open(void)
     if(pop_up_out) return;
     pop_up_out = SDL_CreateWindow("", 480, 900, SDL_WINDOW_BORDERLESS);
     render_pop_up_out = SDL_CreateRenderer(pop_up_out, NULL);
-    Message_arret_promenade_image = IMG_LoadTexture(render_pop_up_out, "verification_quiter.png");
-    quitter_NON_image = IMG_LoadTexture(render_pop_up_out, "quitter_NO.png");
-    quitter_YES_image = IMG_LoadTexture(render_pop_up_out, "quitter_YES.png");
+    Message_arret_promenade_image = IMG_LoadTexture(render_pop_up_out, "images/verification_quiter.png");
+    quitter_NON_image = IMG_LoadTexture(render_pop_up_out, "images/quitter_NO.png");
+    quitter_YES_image = IMG_LoadTexture(render_pop_up_out, "images/quitter_YES.png");
     SDL_RenderTexture(render_pop_up_out, Message_arret_promenade_image, NULL, &Message_arret_promenade);
     SDL_RenderTexture(render_pop_up_out, quitter_NON_image, NULL, &quitter_NON);
     SDL_RenderTexture(render_pop_up_out, quitter_YES_image, NULL, &quitter_YES);
@@ -356,17 +356,17 @@ void confirmer_arret_close(void)
 
 void charger_bunny(void)
 {
-    char nom[20];
+    char nom[32];
     for (int i = 1; i <= 5; i++)
     {
-        snprintf(nom, 20, "bunny_run_%d.png", i);
+        snprintf(nom, sizeof nom, "images/bunny_run_%d.png", i);
         bunny_walk_image[i] = IMG_LoadTexture(renderPopup, nom);
         if (!bunny_walk_image[i])
         {
             printf("erreur %s : %s\n", nom, SDL_GetError());
         }
     }
-    bunny_walk_image[0]=IMG_LoadTexture(renderPopup, "Bunny_Jump.png");
+    bunny_walk_image[0]=IMG_LoadTexture(renderPopup, "images/Bunny_Jump.png");
 }
 
 void animer_bunny(float dt)

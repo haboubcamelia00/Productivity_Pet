@@ -37,7 +37,14 @@ int main(int argc, char *argv[])
 
     /*Variables : */
     Uint64 avant = SDL_GetTicks(); /*on doit prendre le temps avant que la boucle principale comemnce*/
-    SDL_Texture *Fond_Acceuil_Image = IMG_LoadTexture(render_acceuil, "background.png"), *icone_to_do_list_Image = IMG_LoadTexture(render_acceuil, "To_Do_List_Icone.png"), *Icone_shop_Image = IMG_LoadTexture(render_acceuil, "Shop_Icone.png"), *Pomodoro_icone_Image = IMG_LoadTexture(render_acceuil, "pomodoro_icone.png"), *icone_sleep_Image = IMG_LoadTexture(render_acceuil, "sleep_icone.png"), *icone_eat_Image = IMG_LoadTexture(render_acceuil, "feed_icone.png"), *icone_clothe_Image = IMG_LoadTexture(render_acceuil, "clothe_icone.png"), *icone_out_Image = IMG_LoadTexture(render_acceuil, "outside_icone.png");
+    SDL_Texture *Fond_Acceuil_Image = IMG_LoadTexture(render_acceuil, "images/Background.png"),
+                *icone_to_do_list_Image = IMG_LoadTexture(render_acceuil, "images/To_Do_List_Icone.png"),
+                *Icone_shop_Image = IMG_LoadTexture(render_acceuil, "images/Shop_Icone.png"),
+                *Pomodoro_icone_Image = IMG_LoadTexture(render_acceuil, "images/pomodoro_icone.png"),
+                *icone_sleep_Image = IMG_LoadTexture(render_acceuil, "images/sleep_icone.png"),
+                *icone_eat_Image = IMG_LoadTexture(render_acceuil, "images/feed_icone.png"),
+                *icone_clothe_Image = IMG_LoadTexture(render_acceuil, "images/clothe_icone.png"),
+                *icone_out_Image = IMG_LoadTexture(render_acceuil, "images/outside_icone.png");
     if (!Fond_Acceuil_Image || !icone_to_do_list_Image || !Pomodoro_icone_Image || !Icone_shop_Image || !icone_sleep_Image || !icone_eat_Image || !icone_clothe_Image || !icone_out_Image )
     {
         printf("erreur texture : %s \n", SDL_GetError());
