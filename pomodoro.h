@@ -1,5 +1,3 @@
-#ifndef POMODORO_H
-#define POMODORO_H
 
 #include <SDL3/SDL.h>
 
@@ -26,4 +24,3 @@ int pomodoro_maj(float dt);
  * N'appelle PAS SDL_RenderPresent : c'est main qui le fait ensuite. */
 void pomodoro_dessiner(SDL_Renderer *render, SDL_Texture *fond);
 
-#endif
