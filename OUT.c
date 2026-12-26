@@ -6,8 +6,10 @@
 static const float SOL          = 475.0f;
 static const float HAUTEUR_MAX  = 360.0f;
 static const float vitesse_saut = 400.0f;
+static int token = 1;
 static int phase_saut = 0;
 float timer_suspendu = 0.0f;
+static int pause = 0.0f;
 
 
 SDL_Texture *charger(SDL_Renderer *r, const char *fichier)
@@ -24,6 +26,7 @@ void ouvrir_OUT()
     if (!pop_up) { printf("erreur window : %s\n", SDL_GetError()); return; }
     renderPopup = SDL_CreateRenderer(pop_up, NULL);
     if (!renderPopup) { printf("erreur renderer : %s\n", SDL_GetError()); SDL_DestroyWindow(pop_up); pop_up = NULL; return; }
+    SDL_SetRenderVSync(renderPopup, 1);
     Fond_out_BG2__Image = IMG_LoadTexture(renderPopup, "out_fond2.png");
     Fond_out_BG1__Image = IMG_LoadTexture(renderPopup, "out_fond.png");
     Quitter_out_Image = IMG_LoadTexture(renderPopup, "quitter_out.png");
@@ -46,6 +49,8 @@ void ouvrir_OUT()
     difficulte_image[3] = IMG_LoadTexture(renderPopup, "button_Easy_clicked.png");
     difficulte_image[4] = IMG_LoadTexture(renderPopup, "button_Medium_clicked.png");
     difficulte_image[5] = IMG_LoadTexture(renderPopup, "button_Hard_clicked.png");
+    back_button_image = IMG_LoadTexture(renderPopup, "Go_back.png");
+    Got_reward_out_image = IMG_LoadTexture(renderPopup, "carotte_caught.png");
 
     if(!Fond_OUT_image || !Fond_OUT_DUPP_image)
     {
@@ -55,7 +60,7 @@ void ouvrir_OUT()
     if(promenade == 0)
     {
     promenade = 1;
-    }
+    }    
 }
 
 void dessin_out(float dt)
@@ -78,7 +83,8 @@ void dessin_out(float dt)
         SDL_RenderTexture(renderPopup, button_jump_image[0], NULL, &button_jump);
     }
     animer_bunny(dt);
-    SDL_RenderTexture(renderPopup, token_to_collect, NULL, &to_collect_out);
+
+    SDL_RenderTexture(renderPopup, food_to_collect, NULL, &to_collect_out);
     SDL_RenderTexture(renderPopup, Forground_out_image, NULL, &Forground_out);
     SDL_RenderTexture(renderPopup, Forground_out_DUPP_image, NULL, &Forground_out_DUPP);
     SDL_RenderTexture(renderPopup, difficulte_image[0], NULL, &easy);
@@ -96,8 +102,10 @@ void dessin_out(float dt)
     {
         SDL_RenderTexture(renderPopup, difficulte_image[5], NULL, &high);
     }
+    SDL_RenderTexture(renderPopup, back_button_image, NULL, &back_button);
     
-    SDL_RenderPresent(renderPopup);
+    TIMER_OUT();
+    
         
         
     if (Fond_out.x >= -1099)
@@ -110,36 +118,28 @@ void dessin_out(float dt)
             Fond_out.x = 0;
             Forground_out.x = 0;
         }
+    
     if(SDL_HasRectIntersectionFloat(&bunny_walk, &to_collect_out))
     {
         to_collect_out.x = -to_collect_out.w;
+        pause = 55.0f;
     }
+    if ((pause>0))
+    {
+        SDL_RenderTexture(renderPopup, Got_reward_out_image, NULL, &Got_reward_out);
+        pause = pause - dt;
+    }
+    SDL_RenderPresent(renderPopup);
 
     /* Partie jouable de OUT en trois niveau de difficulté : */
+
     if(difficulte == 1)
     {
-        if ((to_collect_out.x <= 900) && (to_collect_out.x > - 900))
-        {
-            to_collect_out.x -= vitesse_collect * dt;
-        }
-        else 
-        {
-            to_collect_out.x = 900;
-        }
+        difficulte1(dt);
     }
 
     else if (difficulte == 2)
     {
-        /*mvt token*/
-        if ((to_collect_out.x <= 750) && (to_collect_out.x > - 750))
-        {
-            to_collect_out.x -= vitesse_collect * dt;
-        }
-        else 
-        {
-            to_collect_out.x = 750;
-        }
-
         /*piege :
         Phase 1 : le token est dans la premiere moitie de lecran.
          -- si le lapin saute
@@ -151,61 +151,16 @@ void dessin_out(float dt)
          Phase 3  : le token est derriere le lapin
          -- le token revient a postion d'origine
          */
-
-        /*Si il y a pas de saut hors la zone de phase 1, le token et en haut */
-        if ((phase_saut == 0) && !((to_collect_out.x <= 480 ) && (to_collect_out.x > 290)))
-        {
-            to_collect_out.y = 400.0f;
-        }
-        /*Dans la phase 1 : */
-        if ((to_collect_out.x <= 480 ) && (to_collect_out.x > 290) )
-        {
-            if(phase_saut==1)
-            {
-                to_collect_out.y = 540.0f;
-            }
-         }
-         /*Dans la phase 2 : */
-         else if ((to_collect_out.x <= 290) && (to_collect_out.x >= 190 - to_collect_out.w ))
-         {
-            if((phase_saut==1) || (phase_saut==2))
-            {
-                to_collect_out.y = 320.0f;
-            }
-            else
-            {
-                to_collect_out.y = 400.0f;
-            }
-         }
-         /*Dans la phase 3 : */
-         else if (to_collect_out.x < 190 - to_collect_out.w)
-         {
-            to_collect_out.y = 400.0f;
-         }
+        difficulte2(dt);
     }
 
     
     else if (difficulte == 3)
     {
-        /* mvt token : */
-        if ((to_collect_out.x <= 750) && (to_collect_out.x > - 750))
-        {
-            to_collect_out.x -= vitesse_collect * dt;
-        }
-        else 
-        {
-            to_collect_out.x = 750;
-            /*initialise la hauteur du token randomly a 400.0f ou a 540.0f a chaque fin de cycle*/
-            haut = (SDL_rand(2) == 0);
-            to_collect_out.y = haut ? 400.0f : 540.0f;
-
-            /*principe de SDL_rand(2) : elle renvoie 0 ou 1 de facon aleatoire et 
-            la partie ? _ : _ associe la variable a lun des deux chiffres saisis*/
-        }
-
         /* Piège :  
         Si le token commence le cycle a y == 400.0f (haut = 1) :
         -- mm pincipe que difficulté 2
+
         Si le token commence le cycle a y == 540.0f (haut = 0) :
         --Phase 1 : le token est dans la premiere moitie de lecran.
         ---- si le lapin saute
@@ -219,65 +174,7 @@ void dessin_out(float dt)
         --Phase 3  : le token est derriere le lapin
         ---- le token revient a postion d'origine
         */
-       if(haut == 1)
-       {
-            /* on garde le mm piege qu'avant */
-                    /*Si il y a pas de saut hors la zone de phase 1, le token et en haut */
-            if ((phase_saut == 0) && !((to_collect_out.x <= 480 ) && (to_collect_out.x > 290)))
-            {
-                to_collect_out.y = 400.0f;
-            }
-            /*Dans la phase 1 : */
-            if ((to_collect_out.x <= 480 ) && (to_collect_out.x > 290) )
-            {
-                if((phase_saut==1) || (phase_saut==2))
-                {
-                    to_collect_out.y = 540.0f;
-                }
-            }
-            /*Dans la phase 2 : */
-            else if ((to_collect_out.x <= 290) && (to_collect_out.x >= 190 - to_collect_out.w ))
-            {
-                if((phase_saut==1) || (phase_saut==3))
-                {
-                    to_collect_out.y = 320.0f;
-                }
-            }
-            /*Dans la phase 3 : */
-            else if (to_collect_out.x < bunny_walk.x - to_collect_out.w)
-            {
-                to_collect_out.y = 400.0f;
-            }
-        }
-        else if(haut == 0)
-        {
-            /*Dans la phase 1 : */
-            if ((to_collect_out.x <= 480 ) && (to_collect_out.x > 290) )
-            {
-                if((phase_saut==1))
-                {
-                    to_collect_out.y = 400.0f;
-                }
-            }
-            /*Dans la phase 2 : */
-            else if ((to_collect_out.x <= 290) && (to_collect_out.x >= 185 - to_collect_out.w ))
-            {
-                if(phase_saut==1)
-                {
-                    to_collect_out.y = 320.0f;
-                }
-                else if (phase_saut == 0)
-                {
-                    to_collect_out.y = 400.0f;
-                }
-            }
-            /*Dans la phase 3 : */
-            else if (to_collect_out.x < 185 - to_collect_out.w)
-            {
-                to_collect_out.y = 540.0f;
-            }
-        }
-
+        difficulte3(dt);
     }
     
     if (Fond_DUPP_out.x >= 0)
@@ -422,4 +319,159 @@ void bunny_demander_saut(void)
 {
     if (phase_saut == 0)                    
         phase_saut = 1;
+}
+
+void difficulte1(float dt)
+{
+    to_collect_out.y = 400.0f;
+    if ((to_collect_out.x <= 900) && (to_collect_out.x > - 900))
+    {
+        to_collect_out.x -= vitesse_collect * dt;
+    }
+    else 
+    {
+        to_collect_out.x = 900;
+    }
+}
+
+void difficulte2(float dt)
+{
+    /*mvt token*/
+        if ((to_collect_out.x <= 750) && (to_collect_out.x > - 750))
+        {
+            to_collect_out.x -= vitesse_collect * dt;
+        }
+        else 
+        {
+            to_collect_out.x = 750;
+        }
+
+        
+
+        /*Si il y a pas de saut hors la zone de phase 1, le token et en haut */
+        if ((phase_saut == 0) && !((to_collect_out.x <= 480 ) && (to_collect_out.x > 290)))
+        {
+            to_collect_out.y = 400.0f;
+        }
+        /*Dans la phase 1 : */
+        if ((to_collect_out.x <= 480 ) && (to_collect_out.x > 290) )
+        {
+            if((phase_saut!=0))
+            {
+                to_collect_out.y = 540.0f;
+            }
+            else if (bunny_walk.y == 475.0f)
+            {
+                to_collect_out.y = 400.0f;
+            }
+         }
+         /*Dans la phase 2 : */
+         else if ((to_collect_out.x <= 290) && (to_collect_out.x >= 190 - to_collect_out.w ))
+         {
+            if((phase_saut!=0))
+            {
+                to_collect_out.y = 320.0f;
+            }
+            else
+            {
+                to_collect_out.y = 400.0f;
+            }
+         }
+         /*Dans la phase 3 : */
+         else if (to_collect_out.x < 190 - to_collect_out.w)
+         {
+            to_collect_out.y = 400.0f;
+         }
+}
+
+void difficulte3(float dt)
+{
+    /* mvt token : */
+        if ((to_collect_out.x <= 750) && (to_collect_out.x > - 750))
+        {
+            to_collect_out.x -= vitesse_collect * dt;
+        }
+        else 
+        {
+            to_collect_out.x = 750;
+            /*initialise la hauteur du token randomly a 400.0f ou a 540.0f a chaque fin de cycle*/
+            haut = (SDL_rand(2) == 0);
+            to_collect_out.y = haut ? 400.0f : 540.0f;
+
+            /*principe de SDL_rand(2) : elle renvoie 0 ou 1 de facon aleatoire et 
+            la partie ? _ : _ associe la variable a lun des deux chiffres saisis*/
+        }
+
+        
+       if(haut == 1)
+       {
+            /* on garde le mm piege qu'avant */
+                    /*Si il y a pas de saut hors la zone de phase 1, le token et en haut */
+            if ((phase_saut == 0) && !((to_collect_out.x <= 480 ) && (to_collect_out.x > 290)))
+            {
+                to_collect_out.y = 400.0f;
+            }
+            /*Dans la phase 1 : */
+            if ((to_collect_out.x <= 480 ) && (to_collect_out.x > 290) )
+            {
+                if((phase_saut==1) || (phase_saut==2))
+                {
+                    to_collect_out.y = 540.0f;
+                }
+            }
+            /*Dans la phase 2 : */
+            else if ((to_collect_out.x <= 290) && (to_collect_out.x >= 190 - to_collect_out.w ))
+            {
+                if((phase_saut==1) || (phase_saut==3))
+                {
+                    to_collect_out.y = 320.0f;
+                }
+            }
+            /*Dans la phase 3 : */
+            else if (to_collect_out.x < bunny_walk.x - to_collect_out.w)
+            {
+                to_collect_out.y = 400.0f;
+            }
+        }
+        else if(haut == 0)
+        {
+            /*Dans la phase 1 : */
+            if ((to_collect_out.x <= 480 ) && (to_collect_out.x > 290) )
+            {
+                if((phase_saut==1))
+                {
+                    to_collect_out.y = 400.0f;
+                }
+            }
+            /*Dans la phase 2 : */
+            else if ((to_collect_out.x <= 290) && (to_collect_out.x >= 185 - to_collect_out.w ))
+            {
+                if(phase_saut==1)
+                {
+                    to_collect_out.y = 320.0f;
+                }
+                else if (phase_saut == 0)
+                {
+                    to_collect_out.y = 400.0f;
+                }
+            }
+            /*Dans la phase 3 : */
+            else if (to_collect_out.x < 185 - to_collect_out.w)
+            {
+                to_collect_out.y = 540.0f;
+            }
+        }
+}
+
+void cooldown(float dt)
+{
+    
+        if ( T >= 0)
+        {
+            T = T - dt;
+            if (T < 0)
+            {
+                cool = 1;
+            }
+        }
 }

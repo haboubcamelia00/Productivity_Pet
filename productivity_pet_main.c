@@ -35,6 +35,13 @@ int main(int argc, char *argv[])
         return 1;
     }
 
+    if (!TTF_Init())
+    {
+        printf("erreur TTF : %s\n", SDL_GetError());
+        SDL_Quit();
+        return 1;
+    }
+
     /*Variables : */
     Uint64 avant = SDL_GetTicks(); /*on doit prendre le temps avant que la boucle principale comemnce*/
     SDL_Texture *Fond_Acceuil_Image = IMG_LoadTexture(render_acceuil, "background.png"), *icone_to_do_list_Image = IMG_LoadTexture(render_acceuil, "To_Do_List_Icone.png"), *Icone_shop_Image = IMG_LoadTexture(render_acceuil, "Shop_Icone.png"), *Pomodoro_icone_Image = IMG_LoadTexture(render_acceuil, "pomodoro_icone.png"), *icone_sleep_Image = IMG_LoadTexture(render_acceuil, "sleep_icone.png"), *icone_eat_Image = IMG_LoadTexture(render_acceuil, "feed_icone.png"), *icone_clothe_Image = IMG_LoadTexture(render_acceuil, "clothe_icone.png"), *icone_out_Image = IMG_LoadTexture(render_acceuil, "outside_icone.png");
@@ -47,10 +54,11 @@ int main(int argc, char *argv[])
         return 1;
     }
     
+
     /*Boucle principale du jeu : */
     SDL_SetRenderVSync(render_acceuil, 1);
-    SDL_SetRenderVSync(render_pop_up_out, 1);
-    SDL_SetRenderVSync(renderPopup, 1);
+    
+    
     while(run == 1)
     {
         while(SDL_PollEvent(&event))
@@ -96,10 +104,16 @@ int main(int argc, char *argv[])
                 {
                     ouvrir_POMME();
                 }
-                if (SDL_PointInRectFloat(&Souris, &icone_out) && (out_ouvert == 0))
+
+                if (SDL_PointInRectFloat(&Souris, &icone_out) && (out_ouvert == 0) && (cool))
                 {
                     ouvrir_OUT();
                 }
+                else if (SDL_PointInRectFloat(&Souris, &icone_out) && (out_ouvert == 0) && !(cool) && !(finni))
+                {
+                    cooldown_non_finni();
+                }
+
                 if (SDL_PointInRectFloat(&Souris, &icone_list) && (List_ouvert == 0))
                 {
                     ouvrir_list();
@@ -116,6 +130,10 @@ int main(int argc, char *argv[])
             if ((event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) && (event.button.button == SDL_BUTTON_LEFT))
             {
                 SDL_FPoint Souris = {event.button.x, event.button.y};
+                if (SDL_PointInRectFloat(&Souris, &back_button) && (out_ouvert) && (promenade) && (event.button.windowID == SDL_GetWindowID(pop_up)))
+                {
+                    close_out();
+                }
                 if (SDL_PointInRectFloat(&Souris, &easy) && (out_ouvert) && (promenade) && (event.button.windowID == SDL_GetWindowID(pop_up)))
                 {
                     difficulte = 1;
@@ -148,6 +166,10 @@ int main(int argc, char *argv[])
                     fermer_promenade_finnie();
                     promenade = 0;
                     if(out_ouvert) close_out();
+                }
+                if (SDL_PointInRectFloat(&Souris, &finni_rec) && (pop_up_out) && (popup_cooldown) && !(finni) && !(arreter_out) && (event.button.windowID == SDL_GetWindowID(pop_up_out)))
+                {
+                    fermer_cooldown_non_finni();
                 }
                 if (SDL_PointInRectFloat(&Souris, &button_jump) && (pop_up) && (promenade) && (event.button.windowID == SDL_GetWindowID(pop_up)))
                 {
@@ -186,14 +208,16 @@ int main(int argc, char *argv[])
         {
             dessin_POMME();
         }
-        if(out_ouvert)
+        if((out_ouvert) && (cool))
         {
             dessin_out(dt);
+            TIMER_OUT();
         }
         progression_barre(vitesse_progression_OUT, &promenade, dt);
         promenade_finnie(progression_rose_rose_OUT, finni);
-        
-    }
+        cooldown(dt);
+        dessin_cooldown_popup();
+        }
 
     
     /*Netoyage : */
@@ -219,6 +243,7 @@ int main(int argc, char *argv[])
     /* Fenetre principale : */
     SDL_DestroyRenderer(render_acceuil);
     SDL_DestroyWindow(window_Acceuil);
+    TTF_Quit();
     SDL_Quit();
 
     return 0;

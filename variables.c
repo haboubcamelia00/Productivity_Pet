@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include "variables.h"
 #include <SDL3_image/SDL_image.h>
 
@@ -5,8 +6,8 @@
 int finni = 0, arreter_out = 0, run = 1, pomme_ouvert = 0,
     List_ouvert = 0, shop_ouvert = 0, out_ouvert = 0,
     clothe_ouvert = 0, promenade = 0, bunny_frame = 1, collected = 0,
-    difficulte = 1, haut = 1;
-float bunny_timmer = 0.0f;
+    difficulte = 1, haut = 1, cool = 1, popup_cooldown = 0, caught = 0;
+float bunny_timmer = 0.0f, T = Temps_cooldown;
 
 SDL_Window *pop_up_out = NULL;
 SDL_Renderer *render_pop_up_out = NULL;
@@ -31,7 +32,10 @@ SDL_Texture *Forground_out_image = NULL, *Forground_out_DUPP_image = NULL, *Fond
             *Message_arret_promenade_image = NULL, *quitter_NON_image = NULL,
             *quitter_YES_image = NULL, *finni_image = NULL, *bunny_walk_image[6],
             *button_jump_image[2] = {NULL, NULL}, *token_to_collect = NULL, *food_to_collect = NULL,
-            *difficulte_image[6] = {NULL, NULL, NULL, NULL, NULL, NULL};
+            *difficulte_image[6] = {NULL, NULL, NULL, NULL, NULL, NULL}, *cooldown_non_finni_image = NULL,
+            *back_button_image = NULL, *Got_reward_out_image = NULL;
+
+TTF_Font *timmer_cooldown = NULL;
 
 SDL_FRect progression_rose_rose_OUT = {32.0f, 755.0f, 5.0f, 15.0f},
           progression_rose_OUT_fix = {28.0f, 755.0f, 15.0f, 15.0f},
@@ -51,9 +55,11 @@ SDL_FRect progression_rose_rose_OUT = {32.0f, 755.0f, 5.0f, 15.0f},
           bunny_walk = {190.0f, 475.0f, 100.0f, 100.0f},
           button_jump = {205.0f, 670.0f, 70.0f, 70.0f},
           to_collect_out = {900.0f, 400.0f, 30.0f, 30.0f},
-          easy = {30.0f, 50.0f, 120.0f, 60.0f},
-          medium = {180.0f, 50.0f, 120.0f, 60.0f},
-          high = {330.0f, 50.0f, 120.0f, 60.0f};
+          easy = {30.0f, 75.0f, 120.0f, 60.0f},
+          medium = {180.0f, 75.0f, 120.0f, 60.0f},
+          high = {330.0f, 75.0f, 120.0f, 60.0f},
+          back_button = {20.0f, 20.5f, 30.0f, 30.0f},
+          Got_reward_out = {90.0f, 150.0f, 300.0f, 77.0f};
 
 void progression_barre(const float v_progression, int *progres, float dt)
 {
@@ -68,6 +74,7 @@ void progression_barre(const float v_progression, int *progres, float dt)
         progression_rose_OUT.x = 28.0f;
         *progres = 0;
         finni = 1;
+        demarer_cooldown();
     }
     else
     {
@@ -97,3 +104,75 @@ void progression_barre(const float v_progression, int *progres, float dt)
             render_pop_up_out = NULL;
             finni = 0;
           }
+
+          void demarer_cooldown(void)
+          {
+              T = Temps_cooldown;
+              cool = 0;
+          }
+
+          void cooldown_non_finni(void)
+          {
+            if (pop_up_out || finni || arreter_out) return;
+                pop_up_out = SDL_CreateWindow("", 480, 900, SDL_WINDOW_BORDERLESS);
+                render_pop_up_out = SDL_CreateRenderer(pop_up_out, NULL);
+                cooldown_non_finni_image = IMG_LoadTexture(render_pop_up_out, "cooldown_non_finni_out.png");
+                SDL_RenderTexture(render_pop_up_out, cooldown_non_finni_image, NULL, &finni_rec);
+                SDL_RenderPresent(render_pop_up_out);
+                popup_cooldown = 1;
+          }
+
+          void fermer_cooldown_non_finni (void)
+          {
+            SDL_DestroyTexture(cooldown_non_finni_image);
+            SDL_DestroyRenderer(render_pop_up_out);
+            SDL_DestroyWindow(pop_up_out);
+            cooldown_non_finni_image = NULL;
+            pop_up_out = NULL;
+            render_pop_up_out = NULL;
+            popup_cooldown = 0;
+          }
+
+
+
+
+          /*fonction de meriem*/
+          void dessiner_texte(SDL_Renderer *r, float x, float y, float echelle, const char *t)
+        {
+            SDL_SetRenderScale(r, echelle, echelle);
+            SDL_RenderDebugText(r, x / echelle, y / echelle, t);
+            SDL_SetRenderScale(r, 1.0f, 1.0f);
+        } 
+        /*fin fct meriem*/
+         void dessin_cooldown_popup(void)
+         {
+            if (!popup_cooldown || !render_pop_up_out) return;
+
+            int temps = (T > 0.0f) ? (int)(T + 0.999f) : 0;
+            char temps_affiche[16];
+            snprintf(temps_affiche, sizeof(temps_affiche), "%d:%02d", temps / 60, temps % 60);
+
+            SDL_RenderClear(render_pop_up_out);
+            SDL_RenderTexture(render_pop_up_out, cooldown_non_finni_image, NULL, &finni_rec);
+            SDL_SetRenderDrawColor(render_pop_up_out, 250, 242, 227, 255);
+            dessiner_texte(render_pop_up_out, 240.0f, 538.0f, 3.0f, temps_affiche);
+
+            SDL_RenderPresent(render_pop_up_out);
+         }
+
+         void TIMER_OUT(void)
+         {
+            if (finni || !renderPopup) return;
+
+            float restant = (435.0f - progression_rose_OUT.x) / vitesse_progression_OUT;
+            if (restant < 0.0f) restant = 0.0f;
+
+            int temps = (int)(restant + 0.999f);
+            char temps_affiche[16];
+            snprintf(temps_affiche, sizeof(temps_affiche), "%d:%02d", temps / 60, temps % 60);
+
+            SDL_SetRenderDrawColor(renderPopup, 222, 94, 207, 255);
+            dessiner_texte(renderPopup, 10.0f, 825.0f, 5.0f, temps_affiche);
+
+            SDL_RenderPresent(render_pop_up_out);
+         }
