@@ -184,4 +184,31 @@ void close_clothe(void);
 
     /*naoufal : */
     void shop_evenement(const SDL_Event *e, int *tokens);
+    /*adam*/
+#define MAX_SHIRTS  4
+#define MAX_HATS    4
+#define MAX_ANIMALS 4
+
+typedef struct {
+    float hunger, sleep, joy;
+    int   food_count;
+    int   is_sleeping;
+    Uint64 sleep_start_ticks;
+    Uint64 feed_effect_until;
+    int   equipped_shirt;     /* 0 aucun, 1 bleu, 2 rouge, 3 vert */
+    int   equipped_hat;       /* 0 aucun, 1 jaune, 2 violet, 3 noir */
+    int   equipped_animal;    /* 0 lapin, 1 chat, 2 chien, 3 renard */
+} PetState;
+
+extern PetState mon_pet;
+
+float clampf(float val, float min_val, float max_val);
+void pet_init(PetState *pet);
+void pet_feed(PetState *pet);
+void pet_toggle_sleep(PetState *pet);
+void pet_update(PetState *pet, float dt);
+void pet_draw(SDL_Renderer *r, const PetState *pet, float cx, float cy);
+void pet_draw_hud_overlay(SDL_Renderer *r, const PetState *pet, float win_w, float win_h);
+void handle_click_dress_up(PetState *pet, SDL_FPoint souris);
+/*fin adam*/
 #endif
