@@ -314,7 +314,7 @@ void pomodoro_dessiner(SDL_Renderer *render, SDL_Texture *fond)
         }
 
         SDL_SetRenderDrawColor(render, 38, 30, 78, 255);
-        dessiner_texte(render, 240.0f - (float)SDL_strlen(texte) * 16.0f, 334.0f, 4.0f, texte);
+        dessiner_texte(render, 240.0f - (float)SDL_strlen(texte) * 16.0f, 440.0f, 4.0f, texte);
 
         if (pomo_etat == POMO_PAUSE)
         {
