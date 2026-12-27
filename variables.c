@@ -205,3 +205,6 @@ void progression_barre(const float v_progression, int *progres, float dt)
                      *tokens_list_Image = NULL,            /* texture liée à renderLIST */
                          *tokens_pomodoro_Image = NULL,    /* texture liée à renderPOMME */
                              *fond_window_pomodoro = NULL; /* texture liée à renderPOMME */
+
+        /*variables adam*/
+         PetState mon_pet;
