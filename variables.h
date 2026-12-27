@@ -11,6 +11,25 @@
 #define DUREE_SUSPENDU 0.18f
 #define Temps_cooldown 3600.0f /* en (s), donc 1h */
 
+/*les constantes meriem*/
+#define POMO_MAX_HEURES          12     /* durée maximale qu'on peut choisir */
+#define POMO_SECONDES_PAR_TOKEN  300    /* 1 token gagné par tranche de 5 minutes */
+
+/* les trois états du pomodoro */
+#define POMO_REGLAGE   0                /* l'utilisateur tape sa durée */
+#define POMO_MARCHE    1                /* le chrono défile */
+#define POMO_PAUSE     2                /* le chrono est arrêté en cours de route */
+/*To-Do list : */
+#define MAX_TACHES      15
+#define LONGUEUR_TACHE  19      /* 18 caractères + le '\0' (taille de la police debug x2) */
+#define RECOMPENSE      10      /* tokens gagnés par tâche terminée */
+/* Mise en page de la fenêtre TO-DO (480 x 680) */
+#define LISTE_X   20
+#define LISTE_Y   125
+#define LISTE_W   440
+#define LISTE_H   330
+#define LIGNE_H   46
+
 
 
 extern int finni, arreter_out, run, pomme_ouvert,
@@ -41,7 +60,6 @@ void fermer_cooldown_non_finni(void);
 void cooldown_non_finni(void);
 void demarer_cooldown(void);
 void dessin_cooldown_popup(void);
-void dessiner_texte(SDL_Renderer *r, float x, float y, float echelle, const char *t);
 void TIMER_OUT(void);
 
 SDL_Texture *charger(SDL_Renderer *r, const char *fichier);
@@ -88,12 +106,12 @@ void close_clothe(void);
 
 /* POMME : */
       /*fonctions : */
-    void ouvrir_POMME(void);
+    void ouvrir_POMME(SDL_AudioStream *stream1, const Uint8 *wav_data1, Uint32 wav_len1);
     void dessin_POMME(void);
     void close_POMME(void);
 
 /* List : */
-    void ouvrir_list(void);
+    void ouvrir_list(SDL_AudioStream *stream1, const Uint8 *wav_data1, Uint32 wav_len1);
     void dessin_list(void);
     void close_list(void);
 
@@ -101,4 +119,65 @@ void close_clothe(void);
     void ouvrir_shop(void);
     void dessin_shop(void);
     void close_shop(void);
+
+    /*variables meriem : */
+    extern int pomo_etat, pomo_len[2], pomo_champ, pomo_duree_totale ;                              /* POMO_REGLAGE, POMO_MARCHE ou POMO_PAUSE */
+    extern char pomo_saisie[2][3], texte[64];
+    extern float pomo_reste;
+    extern const float espace_bord_cpt_x;
+    extern const SDL_FRect pomo_zone_heures, pomo_zone_minutes, pomo_bouton_start,
+                 pomo_bouton_reset, cpt_tokens, cpt_food;
+
+    extern SDL_Texture *lapin_Image,
+        *tokens_list_Image,
+        *tokens_pomodoro_Image,
+        *fond_window_pomodoro;
+    /* ======================================================================
+     * Une tâche = un texte + "fait" + "payé" (pour ne pas gagner des tokens
+     * en cochant/décochant en boucle).
+     * ====================================================================== */
+    typedef struct
+    {
+        char texte[LONGUEUR_TACHE];
+        int  fait;
+        int  paye;
+    } Tache;
+
+    typedef struct
+    {
+        int heurs;
+        int  mins;
+    } temps;
+
+    /*fonctions meriem - prototypes : */
+    void play_sound(SDL_AudioStream *stream, const Uint8 *data, Uint32 len);
+    void dessiner_texte(SDL_Renderer *r, float x, float y, float echelle, const char *t);
+    
+    /* À appeler une fois dans main, avant la boucle. */
+    void pomodoro_init(void);
+
+    /* À appeler pour chaque événement quand la fenêtre Pomodoro est ouverte.
+    * id_fenetre = SDL_GetWindowID(POMMODORO). */
+    void pomodoro_evenement(SDL_Event event, Uint32 id_fenetre);
+
+    /* À appeler à chaque image, fenêtre ouverte ou non.
+    * Renvoie le nombre de tokens gagnés (0 tant que le chrono n'est pas fini). */
+    int pomodoro_maj(float dt);
+
+    /* Dessine le fond, les champs (ou le chrono) et les boutons.
+    * N'appelle PAS SDL_RenderPresent : c'est main qui le fait ensuite. */
+    void pomodoro_dessiner(SDL_Renderer *render, SDL_Texture *fond);
+
+    /*to do list : */
+    /* Remise à zéro (appelée une fois dans main) */
+    void todo_init(void);
+
+    /* Événements de la fenêtre TO-DO. Renvoie les tokens gagnés (0 si aucun). */
+    int todo_evenement(SDL_Event event, Uint32 id_fenetre);
+
+    /* Ajoute la tâche validée (Entrée ou bouton), une fois par image */
+    void todo_maj(void);
+
+    /* Dessin de toute la fenêtre TO-DO (sans SDL_RenderPresent) */
+    void todo_dessiner(SDL_Renderer *render, int tokens, SDL_Texture *lapin, SDL_Texture *icone_tokens);
 #endif
