@@ -6,10 +6,12 @@
 static const float SOL          = 475.0f;
 static const float HAUTEUR_MAX  = 360.0f;
 static const float vitesse_saut = 400.0f;
-static int token = 1;
 static int phase_saut = 0;
 float timer_suspendu = 0.0f;
 static int pause = 0.0f;
+/*meriem*/
+static int tokens = 0, nourriture = 0;
+/*fin meriem*/
 
 
 SDL_Texture *charger(SDL_Renderer *r, const char *fichier)

@@ -10,7 +10,8 @@ int main(int argc, char *argv[])
 {
     (void)argc; (void)argv;
     /*Initialisation de SDL3 et detection d'erreures de demarage :*/
-    if(!SDL_Init(SDL_INIT_VIDEO))
+    setvbuf(stdout, NULL, _IONBF, 0);
+    if(!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO))
     {
         printf("erreur initialisation %s: \n", SDL_GetError());
         SDL_Quit();
@@ -42,6 +43,43 @@ int main(int argc, char *argv[])
         return 1;
     }
 
+     /*adam*/
+    pet_init(&mon_pet);
+    /*fin adam*/
+
+    /*meriem*/
+    /*Initialisation et detection d'erreures liees aux son  */
+    SDL_AudioSpec wav_spec1;
+    Uint8 *wav_data1 = NULL;
+    Uint32 wav_len1 = 0;
+    SDL_AudioSpec wav_spec2;
+    Uint8 *wav_data2 = NULL;
+    Uint32 wav_len2 = 0;
+    static int tokens = 0, nourriture = 0;
+    
+    if (!SDL_LoadWAV("sons/ui.wav", &wav_spec1, &wav_data1, &wav_len1)) {
+        SDL_Log("Impossible de charger ui.wav : %s", SDL_GetError());
+        return 1;
+    }
+    if (!SDL_LoadWAV("sons/money-sound.wav", &wav_spec2, &wav_data2, &wav_len2)) {
+        SDL_Log("Impossible de charger money-sound.wav : %s", SDL_GetError());
+        return 1;
+    }
+
+    SDL_AudioStream *stream1 = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &wav_spec1, NULL, NULL);
+    if (!stream1) {
+        printf("erreur audio : %s\n", SDL_GetError());
+        return 1;
+    }
+    SDL_ResumeAudioStreamDevice(stream1);
+    SDL_AudioStream *stream2 = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &wav_spec2, NULL, NULL);
+    if (!stream2) {
+        printf("erreur audio : %s\n", SDL_GetError());
+        return 1;
+    }
+    SDL_ResumeAudioStreamDevice(stream2);
+    /*fin meriem*/
+
     /*Variables : */
     Uint64 avant = SDL_GetTicks(); /*on doit prendre le temps avant que la boucle principale comemnce*/
     SDL_Texture *Fond_Acceuil_Image = IMG_LoadTexture(render_acceuil, "images/Background.png"),
@@ -51,7 +89,11 @@ int main(int argc, char *argv[])
                 *icone_sleep_Image = IMG_LoadTexture(render_acceuil, "images/sleep_icone.png"),
                 *icone_eat_Image = IMG_LoadTexture(render_acceuil, "images/feed_icone.png"),
                 *icone_clothe_Image = IMG_LoadTexture(render_acceuil, "images/clothe_icone.png"),
-                *icone_out_Image = IMG_LoadTexture(render_acceuil, "images/outside_icone.png");
+                *icone_out_Image = IMG_LoadTexture(render_acceuil, "images/outside_icone.png"),
+
+                *cpt_food_Image = IMG_LoadTexture(render_acceuil, "images/food.png"),
+                *cpt_tokens_Image = IMG_LoadTexture(render_acceuil, "images/tokens.png");
+
     if (!Fond_Acceuil_Image || !icone_to_do_list_Image || !Pomodoro_icone_Image || !Icone_shop_Image || !icone_sleep_Image || !icone_eat_Image || !icone_clothe_Image || !icone_out_Image )
     {
         printf("erreur texture : %s \n", SDL_GetError());
@@ -63,6 +105,13 @@ int main(int argc, char *argv[])
     
 
     /*Boucle principale du jeu : */
+
+
+    /* état de la to-do liste (voir todo.c) et du pomodoro (voir pomodoro.c) */
+    todo_init();
+    pomodoro_init();
+
+
     SDL_SetRenderVSync(render_acceuil, 1);
     
     
@@ -71,6 +120,7 @@ int main(int argc, char *argv[])
         while(SDL_PollEvent(&event))
         {
             /*Pour fermer avec la touche esc ou X : */
+            
             if ((event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED) || ((event.type == SDL_EVENT_KEY_DOWN) && (event.key.key == SDLK_ESCAPE)))
             {
                 /*Si la fenetre pomodoro/list/shop ouerte on la ferme dabord : */
@@ -107,12 +157,12 @@ int main(int argc, char *argv[])
             if ((event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) && (event.button.button == SDL_BUTTON_LEFT) && (event.button.windowID == SDL_GetWindowID(window_Acceuil)))
             {
                 SDL_FPoint Souris = {event.button.x, event.button.y};
-                if (SDL_PointInRectFloat(&Souris, &icone_pomodoro) && (pomme_ouvert == 0))
+                if (SDL_PointInRectFloat(&Souris, &icone_pomodoro) && (pomme_ouvert == 0) && (pop_up == NULL))
                 {
-                    ouvrir_POMME();
+                    ouvrir_POMME(stream1, wav_data1, wav_len1);
                 }
 
-                if (SDL_PointInRectFloat(&Souris, &icone_out) && (out_ouvert == 0) && (cool))
+                if (SDL_PointInRectFloat(&Souris, &icone_out) && (out_ouvert == 0) && (cool) && (pop_up == NULL))
                 {
                     ouvrir_OUT();
                 }
@@ -121,18 +171,21 @@ int main(int argc, char *argv[])
                     cooldown_non_finni();
                 }
 
-                if (SDL_PointInRectFloat(&Souris, &icone_list) && (List_ouvert == 0))
+                if (SDL_PointInRectFloat(&Souris, &icone_list) && (List_ouvert == 0) && (pop_up == NULL))
                 {
-                    ouvrir_list();
+                    ouvrir_list( stream1, wav_data1, wav_len1);
                 }
-                if (SDL_PointInRectFloat(&Souris, &icone_shop) && (shop_ouvert == 0))
+                if (SDL_PointInRectFloat(&Souris, &icone_shop) && (shop_ouvert == 0) && (pop_up == NULL))
                 {
                     ouvrir_shop();
+                    play_sound(stream1, wav_data1, wav_len1);
                 }
-                if (SDL_PointInRectFloat(&Souris, &icone_clothe) && (clothe_ouvert == 0))
+                if (SDL_PointInRectFloat(&Souris, &icone_clothe) && (clothe_ouvert == 0) && (pop_up == NULL))
                 {
                     ouvrir_clothe();
                 }
+                if (SDL_PointInRectFloat(&Souris, &icone_eat))   pet_feed(&mon_pet);
+                if (SDL_PointInRectFloat(&Souris, &icone_sleep)) pet_toggle_sleep(&mon_pet);
             }
             if ((event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) && (event.button.button == SDL_BUTTON_LEFT))
             {
@@ -178,9 +231,13 @@ int main(int argc, char *argv[])
                 {
                     fermer_cooldown_non_finni();
                 }
-                if (SDL_PointInRectFloat(&Souris, &button_jump) && (pop_up) && (promenade) && (event.button.windowID == SDL_GetWindowID(pop_up)))
+                if (SDL_PointInRectFloat(&Souris, &button_jump) && (pop_up) && (out_ouvert) && (promenade) && (event.button.windowID == SDL_GetWindowID(pop_up)))
                 {
                    bunny_demander_saut();
+                }
+                if (clothe_ouvert && pop_up && event.button.windowID == SDL_GetWindowID(pop_up))
+                {
+                handle_click_dress_up(&mon_pet, Souris);
                 }
             }
             if ((out_ouvert) && (promenade) && ((event.type == SDL_EVENT_KEY_DOWN) && (event.key.key == SDLK_SPACE)) && !event.key.repeat)
@@ -188,11 +245,30 @@ int main(int argc, char *argv[])
                     bunny_demander_saut();
                 }
 
+            
+            if (List_ouvert)
+            {
+                int gagnes_todo = todo_evenement(event, SDL_GetWindowID(pop_up));
+                if (gagnes_todo > 0)
+                {
+                tokens += gagnes_todo;
+                play_sound(stream2, wav_data2, wav_len2);
+                }
+                todo_maj();
+            }
+            if (pomme_ouvert)
+            {
+                pomodoro_evenement(event, SDL_GetWindowID(pop_up));
+            }
+            if (shop_ouvert) shop_evenement(&event, &tokens);
+
+
         }
 
         /*Dessin acceuil : */
         SDL_RenderTexture(render_acceuil, Fond_Acceuil_Image, NULL, &Fond_Acceuil);
 
+        pet_draw(render_acceuil, &mon_pet, 240.0f, 450.0f);
         SDL_RenderTexture(render_acceuil, Icone_shop_Image, NULL, &icone_shop);
         SDL_RenderTexture(render_acceuil, icone_to_do_list_Image, NULL, &icone_list);
         SDL_RenderTexture(render_acceuil, Pomodoro_icone_Image, NULL, &icone_pomodoro);
@@ -203,7 +279,19 @@ int main(int argc, char *argv[])
         SDL_RenderTexture(render_acceuil, icone_out_Image, NULL, &icone_out);
         SDL_RenderTexture(render_acceuil, icone_sleep_Image, NULL, &icone_sleep);
 
-        
+
+        SDL_RenderTexture(render_acceuil, cpt_food_Image, NULL, &cpt_food);
+        SDL_RenderTexture(render_acceuil, cpt_tokens_Image, NULL, &cpt_tokens);
+        SDL_SetRenderDrawColor(render_acceuil, 100, 100, 200, 255);
+        SDL_SetRenderScale(render_acceuil, 2.0f, 2.0f);
+        SDL_snprintf(texte, sizeof(texte), " : %d", nourriture);
+        SDL_RenderDebugText(render_acceuil, 30.0f, 20.0f, texte);
+        SDL_snprintf(texte, sizeof(texte), " : %d", tokens);
+        SDL_RenderDebugText(render_acceuil, 30.0f, 40.0f, texte);
+        SDL_SetRenderScale(render_acceuil, 1.0f, 1.0f);
+
+        pet_draw_hud_overlay(render_acceuil, &mon_pet, 480.0f, 900.0f);
+
         SDL_RenderPresent(render_acceuil);
 
         /*Dessin pop_up : */
@@ -211,9 +299,24 @@ int main(int argc, char *argv[])
         float dt = (mtn - avant)/1000.0f;
         avant = mtn;
 
-        if(pomme_ouvert)
+
+        if (shop_ouvert) dessin_shop();
+        if (List_ouvert)
         {
-            dessin_POMME();
+            todo_dessiner(renderPopup, tokens, lapin_Image, tokens_list_Image);
+            SDL_RenderPresent(renderPopup);
+        }
+        if (pomme_ouvert)
+        {
+            pomodoro_dessiner(renderPopup, fond_window_pomodoro);
+            if (tokens_pomodoro_Image)
+            {
+                float tw, th;
+                SDL_GetTextureSize(tokens_pomodoro_Image, &tw, &th);
+                SDL_FRect tokens_r = {30.0f, 19.0f, tw * 30.0f / th, 30.0f};
+                SDL_RenderTexture(renderPopup, tokens_pomodoro_Image, NULL, &tokens_r);
+            }
+            SDL_RenderPresent(renderPopup);
         }
         if((out_ouvert) && (cool))
         {
@@ -224,7 +327,23 @@ int main(int argc, char *argv[])
         promenade_finnie(progression_rose_rose_OUT, finni);
         cooldown(dt);
         dessin_cooldown_popup();
+
+        /*adam*/
+        pet_update(&mon_pet, dt);
+        if (clothe_ouvert)
+        {
+            dessin_clothe();
         }
+        /*fin adam*/
+
+        int gagnes = pomodoro_maj(dt);
+        if (gagnes > 0)
+        {
+            tokens += gagnes;
+            play_sound(stream2, wav_data2, wav_len2);
+        }
+        }
+        
 
     
     /*Netoyage : */
@@ -239,6 +358,9 @@ int main(int argc, char *argv[])
     SDL_DestroyTexture(icone_clothe_Image);
     SDL_DestroyTexture(icone_out_Image);
 
+    SDL_DestroyTexture(cpt_food_Image);
+    SDL_DestroyTexture(cpt_tokens_Image);
+
     if (out_ouvert)    close_out();
     if (pomme_ouvert)  close_POMME();
     if (List_ouvert)   close_list();
@@ -246,8 +368,16 @@ int main(int argc, char *argv[])
     if (clothe_ouvert) close_clothe();
     if (arreter_out)   confirmer_arret_close();
     else if (pop_up_out) fermer_promenade_finnie();
+    
 
     /* Fenetre principale : */
+
+    SDL_DestroyAudioStream(stream1);
+    SDL_DestroyAudioStream(stream2);
+    SDL_free(wav_data1);
+    SDL_free(wav_data2);
+    
+  
     SDL_DestroyRenderer(render_acceuil);
     SDL_DestroyWindow(window_Acceuil);
     TTF_Quit();

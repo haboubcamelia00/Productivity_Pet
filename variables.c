@@ -143,6 +143,12 @@ void progression_barre(const float v_progression, int *progres, float dt)
             SDL_RenderDebugText(r, x / echelle, y / echelle, t);
             SDL_SetRenderScale(r, 1.0f, 1.0f);
         } 
+
+        void play_sound(SDL_AudioStream *stream, const Uint8 *data, Uint32 len)
+        {   
+            SDL_ClearAudioStream(stream);
+            SDL_PutAudioStreamData(stream, data, (int)len);
+        }
         /*fin fct meriem*/
          void dessin_cooldown_popup(void)
          {
@@ -176,3 +182,29 @@ void progression_barre(const float v_progression, int *progres, float dt)
 
             SDL_RenderPresent(render_pop_up_out);
          }
+
+         /*variables utilisees par meriem : */
+         char texte[64];
+         int   pomo_etat = POMO_REGLAGE;     /* POMO_REGLAGE, POMO_MARCHE ou POMO_PAUSE */
+         char  pomo_saisie[2][3];            /* [0] = heures, [1] = minutes (2 chiffres + '\0') */
+         int   pomo_len[2];                  /* nombre de chiffres tapés dans chaque champ */
+         int   pomo_champ = 0;               /* champ actif : 0 = heures, 1 = minutes */
+         int   pomo_duree_totale = 0;        /* durée choisie, en secondes */
+         float pomo_reste = 0.0f;
+         const float espace_bord_cpt_x = 10.0f; /* temps restant, en secondes */
+                                    /* Mise en page de la fenêtre (480 x 680).
+                                     * Le cercle du fond est centré en (240, 350), rayon intérieur environ 126. */
+         const SDL_FRect pomo_zone_heures = {140.0f, 440.0f, 78.0f, 50.0f},
+                         pomo_zone_minutes = {262.0f, 440.0f, 78.0f, 50.0f},
+                         pomo_bouton_start = {140.0f, 725.0f, 200.0f, 55.0f},
+                         pomo_bouton_reset = {140.0f, 800.0f, 200.0f, 55.0f},
+                         cpt_food = {espace_bord_cpt_x, 20.0f, 40.0f, 40.0f},
+                         cpt_tokens = {espace_bord_cpt_x, 60.0f, 40.0f, 40.0f};
+         /* textures des fenêtres secondaires */
+         SDL_Texture *lapin_Image = NULL,
+                     *tokens_list_Image = NULL,            /* texture liée à renderLIST */
+                         *tokens_pomodoro_Image = NULL,    /* texture liée à renderPOMME */
+                             *fond_window_pomodoro = NULL; /* texture liée à renderPOMME */
+
+        /*variables adam*/
+         PetState mon_pet;
