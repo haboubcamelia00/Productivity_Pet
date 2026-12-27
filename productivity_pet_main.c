@@ -42,6 +42,10 @@ int main(int argc, char *argv[])
         return 1;
     }
 
+    /*adam*/
+    pet_init(&mon_pet);
+    /*fin adam*/
+
     /*Variables : */
     Uint64 avant = SDL_GetTicks(); /*on doit prendre le temps avant que la boucle principale comemnce*/
     SDL_Texture *Fond_Acceuil_Image = IMG_LoadTexture(render_acceuil, "images/Background.png"),
@@ -107,12 +111,12 @@ int main(int argc, char *argv[])
             if ((event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) && (event.button.button == SDL_BUTTON_LEFT) && (event.button.windowID == SDL_GetWindowID(window_Acceuil)))
             {
                 SDL_FPoint Souris = {event.button.x, event.button.y};
-                if (SDL_PointInRectFloat(&Souris, &icone_pomodoro) && (pomme_ouvert == 0))
+                if (SDL_PointInRectFloat(&Souris, &icone_pomodoro) && (pomme_ouvert == 0) && !(pop_up))
                 {
                     ouvrir_POMME();
                 }
 
-                if (SDL_PointInRectFloat(&Souris, &icone_out) && (out_ouvert == 0) && (cool))
+                if (SDL_PointInRectFloat(&Souris, &icone_out) && (out_ouvert == 0) && (cool) && !(pop_up))
                 {
                     ouvrir_OUT();
                 }
@@ -121,18 +125,21 @@ int main(int argc, char *argv[])
                     cooldown_non_finni();
                 }
 
-                if (SDL_PointInRectFloat(&Souris, &icone_list) && (List_ouvert == 0))
+                if (SDL_PointInRectFloat(&Souris, &icone_list) && (List_ouvert == 0) && !(pop_up))
                 {
                     ouvrir_list();
                 }
-                if (SDL_PointInRectFloat(&Souris, &icone_shop) && (shop_ouvert == 0))
+                if (SDL_PointInRectFloat(&Souris, &icone_shop) && (shop_ouvert == 0) && !(pop_up))
                 {
                     ouvrir_shop();
                 }
-                if (SDL_PointInRectFloat(&Souris, &icone_clothe) && (clothe_ouvert == 0))
+                if (SDL_PointInRectFloat(&Souris, &icone_clothe) && (clothe_ouvert == 0) && !(pop_up))
                 {
                     ouvrir_clothe();
                 }
+                if (SDL_PointInRectFloat(&Souris, &icone_eat))   pet_feed(&mon_pet);
+                if (SDL_PointInRectFloat(&Souris, &icone_sleep)) pet_toggle_sleep(&mon_pet);
+                
             }
             if ((event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) && (event.button.button == SDL_BUTTON_LEFT))
             {
@@ -182,16 +189,23 @@ int main(int argc, char *argv[])
                 {
                    bunny_demander_saut();
                 }
+                if (clothe_ouvert && pop_up && event.button.windowID == SDL_GetWindowID(pop_up))
+                {
+                handle_click_dress_up(&mon_pet, Souris);
+                }
             }
             if ((out_ouvert) && (promenade) && ((event.type == SDL_EVENT_KEY_DOWN) && (event.key.key == SDLK_SPACE)) && !event.key.repeat)
                 {
                     bunny_demander_saut();
                 }
+            
 
         }
 
         /*Dessin acceuil : */
         SDL_RenderTexture(render_acceuil, Fond_Acceuil_Image, NULL, &Fond_Acceuil);
+
+        pet_draw(render_acceuil, &mon_pet, 240.0f, 450.0f);
 
         SDL_RenderTexture(render_acceuil, Icone_shop_Image, NULL, &icone_shop);
         SDL_RenderTexture(render_acceuil, icone_to_do_list_Image, NULL, &icone_list);
@@ -203,8 +217,10 @@ int main(int argc, char *argv[])
         SDL_RenderTexture(render_acceuil, icone_out_Image, NULL, &icone_out);
         SDL_RenderTexture(render_acceuil, icone_sleep_Image, NULL, &icone_sleep);
 
-        
+        pet_draw_hud_overlay(render_acceuil, &mon_pet, 480.0f, 900.0f);
+
         SDL_RenderPresent(render_acceuil);
+
 
         /*Dessin pop_up : */
         Uint64 mtn = SDL_GetTicks(); 
@@ -224,6 +240,12 @@ int main(int argc, char *argv[])
         promenade_finnie(progression_rose_rose_OUT, finni);
         cooldown(dt);
         dessin_cooldown_popup();
+
+        pet_update(&mon_pet, dt);
+        if (clothe_ouvert)
+        {
+            dessin_clothe();
+        }
         }
 
     

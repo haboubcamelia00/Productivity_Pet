@@ -1,14 +1,10 @@
-#include "pet_care.h"
+#include "variables.h"
 #include <stdio.h>
 
 /* Mode demo : 10 secondes au lieu de 3 heures pour le cycle complet */
 #define SLEEP_CYCLE_DEMO_MS 10000ULL
 #define FEED_ICON_DURATION_MS 1000ULL
 
-/* Fenetre Dress-Up locale */
-static SDL_Window   *dress_window   = NULL;
-static SDL_Renderer *dress_renderer = NULL;
-static int dress_ouvert             = 0;
 
 /* Boutons de la fenetre Dress-Up */
 static const SDL_FRect BTN_CLOSE_DRESS = { 425.0f, 15.0f,  38.0f, 38.0f };
@@ -274,49 +270,37 @@ void pet_draw_hud_overlay(SDL_Renderer *r, const PetState *pet, float win_w, flo
 /* ============================================================
    C. FENETRE DRESS-UP
    ============================================================ */
-void ouvrir_dress_up(void)
+void ouvrir_clothe(void)
 {
-    if (dress_ouvert) return;
-    dress_window = SDL_CreateWindow("DRESS-UP :", 480, 470, 0);
-    if (!dress_window) {
-        printf("erreur window dress_up : %s\n", SDL_GetError());
-        return;
-    }
-    dress_renderer = SDL_CreateRenderer(dress_window, NULL);
-    if (!dress_renderer) {
+    if (pop_up) return;                       /* un autre popup est deja ouvert */
+    pop_up = SDL_CreateWindow("DRESS-UP :", 480, 470, 0);
+    if (!pop_up) { printf("erreur window dress_up : %s\n", SDL_GetError()); return; }
+    renderPopup = SDL_CreateRenderer(pop_up, NULL);
+    if (!renderPopup)
+    {
         printf("erreur renderer dress_up : %s\n", SDL_GetError());
-        SDL_DestroyWindow(dress_window);
-        dress_window = NULL;
+        SDL_DestroyWindow(pop_up);
+        pop_up = NULL;
         return;
     }
-    dress_ouvert = 1;
+    clothe_ouvert = 1;
 }
 
-void close_dress_up(void)
+void close_clothe(void)
 {
-    if (dress_renderer) SDL_DestroyRenderer(dress_renderer);
-    if (dress_window)   SDL_DestroyWindow(dress_window);
-    dress_window   = NULL;
-    dress_renderer = NULL;
-    dress_ouvert   = 0;
-}
-
-int is_dress_up_open(void)
-{
-    return dress_ouvert;
-}
-
-SDL_WindowID get_dress_up_window_id(void)
-{
-    return dress_window ? SDL_GetWindowID(dress_window) : 0;
+    if (renderPopup) SDL_DestroyRenderer(renderPopup);
+    if (pop_up)      SDL_DestroyWindow(pop_up);
+    pop_up = NULL;
+    renderPopup = NULL;
+    clothe_ouvert = 0;
 }
 
 void handle_click_dress_up(PetState *pet, SDL_FPoint souris)
 {
-    if (!dress_ouvert || !pet) return;
+    if (!clothe_ouvert || !pet) return;
 
     if (SDL_PointInRectFloat(&souris, &BTN_CLOSE_DRESS)) {
-        close_dress_up();
+        close_clothe();
     } else if (SDL_PointInRectFloat(&souris, &BTN_SHIRT_PREV)) {
         pet->equipped_shirt = (pet->equipped_shirt - 1 + MAX_SHIRTS) % MAX_SHIRTS;
     } else if (SDL_PointInRectFloat(&souris, &BTN_SHIRT_NEXT)) {
@@ -332,69 +316,70 @@ void handle_click_dress_up(PetState *pet, SDL_FPoint souris)
     }
 }
 
-void dessin_dress_up(const PetState *pet)
+void dessin_clothe(void)
 {
-    if (!dress_ouvert || !dress_renderer || !pet) return;
+    const PetState *pet = &mon_pet;
+    if (!clothe_ouvert || !renderPopup || !pet) return;
 
     // 1. Fond pastel + scene centrale
-    fill_rect(dress_renderer, 0, 0, 480, 470, (SDL_Color){222, 237, 252, 255});
-    fill_rect(dress_renderer, 0, 0, 480, 68, (SDL_Color){196, 222, 248, 255});
+    fill_rect(renderPopup, 0, 0, 480, 470, (SDL_Color){222, 237, 252, 255});
+    fill_rect(renderPopup, 0, 0, 480, 68, (SDL_Color){196, 222, 248, 255});
 
-    fill_rect(dress_renderer, 118, 23, 248, 218, (SDL_Color){190, 210, 230, 255});
-    fill_rect(dress_renderer, 115, 20, 248, 218, (SDL_Color){250, 253, 255, 255});
-    draw_border(dress_renderer, 115, 20, 248, 218, (SDL_Color){165, 195, 225, 255});
-    fill_rect(dress_renderer, 185, 212, 110, 12, (SDL_Color){215, 230, 245, 255});
+    fill_rect(renderPopup, 118, 23, 248, 218, (SDL_Color){190, 210, 230, 255});
+    fill_rect(renderPopup, 115, 20, 248, 218, (SDL_Color){250, 253, 255, 255});
+    draw_border(renderPopup, 115, 20, 248, 218, (SDL_Color){165, 195, 225, 255});
+    fill_rect(renderPopup, 185, 212, 110, 12, (SDL_Color){215, 230, 245, 255});
 
     // 2. Bouton Fermer (X)
-    fill_rect(dress_renderer, BTN_CLOSE_DRESS.x, BTN_CLOSE_DRESS.y, BTN_CLOSE_DRESS.w, BTN_CLOSE_DRESS.h, (SDL_Color){235, 95, 95, 255});
-    draw_border(dress_renderer, BTN_CLOSE_DRESS.x, BTN_CLOSE_DRESS.y, BTN_CLOSE_DRESS.w, BTN_CLOSE_DRESS.h, (SDL_Color){190, 65, 65, 255});
-    SDL_SetRenderDrawColor(dress_renderer, 255, 255, 255, 255);
+    fill_rect(renderPopup, BTN_CLOSE_DRESS.x, BTN_CLOSE_DRESS.y, BTN_CLOSE_DRESS.w, BTN_CLOSE_DRESS.h, (SDL_Color){235, 95, 95, 255});
+    draw_border(renderPopup, BTN_CLOSE_DRESS.x, BTN_CLOSE_DRESS.y, BTN_CLOSE_DRESS.w, BTN_CLOSE_DRESS.h, (SDL_Color){190, 65, 65, 255});
+    SDL_SetRenderDrawColor(renderPopup, 255, 255, 255, 255);
     for (float off = -1.0f; off <= 1.0f; off += 0.5f) {
-        SDL_RenderLine(dress_renderer, BTN_CLOSE_DRESS.x + 11 + off, BTN_CLOSE_DRESS.y + 11,
+        SDL_RenderLine(renderPopup, BTN_CLOSE_DRESS.x + 11 + off, BTN_CLOSE_DRESS.y + 11,
                                        BTN_CLOSE_DRESS.x + 27 + off, BTN_CLOSE_DRESS.y + 27);
-        SDL_RenderLine(dress_renderer, BTN_CLOSE_DRESS.x + 27 + off, BTN_CLOSE_DRESS.y + 11,
+        SDL_RenderLine(renderPopup, BTN_CLOSE_DRESS.x + 27 + off, BTN_CLOSE_DRESS.y + 11,
                                        BTN_CLOSE_DRESS.x + 11 + off, BTN_CLOSE_DRESS.y + 27);
     }
 
     // 3. Animal actuel
-    pet_draw(dress_renderer, pet, 240.0f, 122.0f);
+    pet_draw(renderPopup, pet, 240.0f, 122.0f);
 
     // 4. Ligne 1 : T-SHIRT
-    draw_arrow_button(dress_renderer, BTN_SHIRT_PREV, -1);
-    draw_arrow_button(dress_renderer, BTN_SHIRT_NEXT, +1);
-    fill_rect(dress_renderer, 148, 262, 184, 44, (SDL_Color){250, 253, 255, 255});
-    draw_border(dress_renderer, 148, 262, 184, 44, (SDL_Color){165, 195, 225, 255});
+    draw_arrow_button(renderPopup, BTN_SHIRT_PREV, -1);
+    draw_arrow_button(renderPopup, BTN_SHIRT_NEXT, +1);
+    fill_rect(renderPopup, 148, 262, 184, 44, (SDL_Color){250, 253, 255, 255});
+    draw_border(renderPopup, 148, 262, 184, 44, (SDL_Color){165, 195, 225, 255});
     SDL_Color sc = SHIRT_COLORS[pet->equipped_shirt];
-    fill_rect(dress_renderer, 226, 272, 28, 22, sc);
-    fill_rect(dress_renderer, 218, 274, 8,  10, sc);
-    fill_rect(dress_renderer, 254, 274, 8,  10, sc);
-    draw_border(dress_renderer, 226, 272, 28, 22, (SDL_Color){110, 125, 145, 255});
-    draw_dots(dress_renderer, 240.0f, 300.0f, MAX_SHIRTS, pet->equipped_shirt, sc);
+    fill_rect(renderPopup, 226, 272, 28, 22, sc);
+    fill_rect(renderPopup, 218, 274, 8,  10, sc);
+    fill_rect(renderPopup, 254, 274, 8,  10, sc);
+    draw_border(renderPopup, 226, 272, 28, 22, (SDL_Color){110, 125, 145, 255});
+    draw_dots(renderPopup, 240.0f, 300.0f, MAX_SHIRTS, pet->equipped_shirt, sc);
 
     // 5. Ligne 2 : CHAPEAU
-    draw_arrow_button(dress_renderer, BTN_HAT_PREV, -1);
-    draw_arrow_button(dress_renderer, BTN_HAT_NEXT, +1);
-    fill_rect(dress_renderer, 148, 325, 184, 44, (SDL_Color){250, 253, 255, 255});
-    draw_border(dress_renderer, 148, 325, 184, 44, (SDL_Color){165, 195, 225, 255});
+    draw_arrow_button(renderPopup, BTN_HAT_PREV, -1);
+    draw_arrow_button(renderPopup, BTN_HAT_NEXT, +1);
+    fill_rect(renderPopup, 148, 325, 184, 44, (SDL_Color){250, 253, 255, 255});
+    draw_border(renderPopup, 148, 325, 184, 44, (SDL_Color){165, 195, 225, 255});
     SDL_Color hc = HAT_COLORS[pet->equipped_hat];
-    fill_rect(dress_renderer, 222, 335, 36, 14, hc);
-    fill_rect(dress_renderer, 216, 347, 48, 5,  (SDL_Color){(Uint8)(hc.r * 0.8), (Uint8)(hc.g * 0.8), (Uint8)(hc.b * 0.8), 255});
-    draw_border(dress_renderer, 222, 335, 36, 14, (SDL_Color){110, 125, 145, 255});
-    draw_dots(dress_renderer, 240.0f, 363.0f, MAX_HATS, pet->equipped_hat, hc);
+    fill_rect(renderPopup, 222, 335, 36, 14, hc);
+    fill_rect(renderPopup, 216, 347, 48, 5,  (SDL_Color){(Uint8)(hc.r * 0.8), (Uint8)(hc.g * 0.8), (Uint8)(hc.b * 0.8), 255});
+    draw_border(renderPopup, 222, 335, 36, 14, (SDL_Color){110, 125, 145, 255});
+    draw_dots(renderPopup, 240.0f, 363.0f, MAX_HATS, pet->equipped_hat, hc);
 
     // 6. Ligne 3 : ANIMAL (Lapin / Chat / Chien / Renard)
-    draw_arrow_button(dress_renderer, BTN_ANIMAL_PREV, -1);
-    draw_arrow_button(dress_renderer, BTN_ANIMAL_NEXT, +1);
-    fill_rect(dress_renderer, 148, 388, 184, 44, (SDL_Color){250, 253, 255, 255});
-    draw_border(dress_renderer, 148, 388, 184, 44, (SDL_Color){165, 195, 225, 255});
+    draw_arrow_button(renderPopup, BTN_ANIMAL_PREV, -1);
+    draw_arrow_button(renderPopup, BTN_ANIMAL_NEXT, +1);
+    fill_rect(renderPopup, 148, 388, 184, 44, (SDL_Color){250, 253, 255, 255});
+    draw_border(renderPopup, 148, 388, 184, 44, (SDL_Color){165, 195, 225, 255});
     SDL_Color fur = ANIMAL_COLORS[pet->equipped_animal];
     SDL_Color dark = { 40, 48, 65, 255 };
     SDL_Color outline = { 130, 140, 155, 255 };
-    fill_rect(dress_renderer, 228, 398, 24, 18, fur);
-    draw_border(dress_renderer, 228, 398, 24, 18, outline);
-    fill_rect(dress_renderer, 232, 404, 4, 4, dark);
-    fill_rect(dress_renderer, 244, 404, 4, 4, dark);
-    draw_dots(dress_renderer, 240.0f, 426.0f, MAX_ANIMALS, pet->equipped_animal, fur);
+    fill_rect(renderPopup, 228, 398, 24, 18, fur);
+    draw_border(renderPopup, 228, 398, 24, 18, outline);
+    fill_rect(renderPopup, 232, 404, 4, 4, dark);
+    fill_rect(renderPopup, 244, 404, 4, 4, dark);
+    draw_dots(renderPopup, 240.0f, 426.0f, MAX_ANIMALS, pet->equipped_animal, fur);
 
-    SDL_RenderPresent(dress_renderer);
+    SDL_RenderPresent(renderPopup);
 }

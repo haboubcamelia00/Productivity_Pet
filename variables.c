@@ -176,3 +176,6 @@ void progression_barre(const float v_progression, int *progres, float dt)
 
             SDL_RenderPresent(render_pop_up_out);
          }
+
+         /*variables adam*/
+         PetState mon_pet;
