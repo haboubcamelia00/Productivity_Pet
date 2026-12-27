@@ -23,7 +23,7 @@ static const SDL_FRect zone_saisie    = {20.0f, 70.0f, 340.0f, 40.0f},
 /*camelia */
 void ouvrir_list(SDL_AudioStream *stream1, const Uint8 *wav_data1, Uint32 wav_len1)
 {
-    pop_up = SDL_CreateWindow("TO-DO :", 480, 400, 0);
+    pop_up = SDL_CreateWindow("TO-DO :", 480, 680, 0);
     renderPopup = SDL_CreateRenderer(pop_up, NULL);
     if (pop_up && renderPopup)
     {
@@ -57,6 +57,7 @@ void todo_init(void)
     scroll_list = 0.0f;
     ajouter_tache = 0;
 }
+/*fin meriem. */
 
 void close_list()
 {
@@ -72,7 +73,7 @@ void close_list()
     pop_up = NULL;
     List_ouvert = 0;
 }
-
+/*travail meriem */
 int todo_evenement(SDL_Event event, Uint32 id_fenetre)
 {
     int gagnes = 0;
@@ -93,15 +94,13 @@ int todo_evenement(SDL_Event event, Uint32 id_fenetre)
     {
         if (event.key.key == SDLK_BACKSPACE && saisie_len > 0)
         {
-            /* on recule d'un octet, puis tant que c'est un octet de
-             * continuation UTF-8 (10xxxxxx) on recule encore : on efface
-             * ainsi un caractère entier, même avec un accent */
+            /* on recule d'un octet*/
             saisie_len--;
             saisie[saisie_len] = '\0';
         }
         if (event.key.key == SDLK_RETURN || event.key.key == SDLK_KP_ENTER)
         {
-            ajouter_tache = 1;                         /* traité après la boucle d'événements */
+            ajouter_tache = 1;                         
         }
     }
 
@@ -177,7 +176,7 @@ void todo_dessiner(SDL_Renderer *render, int tokens, SDL_Texture *lapin, SDL_Tex
 {
     char texte[64];
 
-    /* limites du défilement : jamais plus haut que le début, ni plus bas que la fin */
+    /* limites du défilement : jamais plus haut que le début, ni plus bas que la fin .(cette fonction ete cree pour eviter le pb de scroller en affichant un espace vide)*/
     float max_scroll = (float)(nb_taches * LIGNE_H - LISTE_H);
     if (max_scroll < 0.0f) max_scroll = 0.0f;
     if (scroll_list > 0.0f) scroll_list = 0.0f;
