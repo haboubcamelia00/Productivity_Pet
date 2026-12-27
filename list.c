@@ -29,7 +29,7 @@ void ouvrir_list(SDL_AudioStream *stream1, const Uint8 *wav_data1, Uint32 wav_le
     {
         SDL_StartTextInput(pop_up);
         lapin_Image = IMG_LoadTexture(renderPopup, "images/rabbit.png");
-        tokens_list_Image = IMG_LoadTexture(renderPopup, "images/cpt_tokens_Image.png");
+        tokens_list_Image = IMG_LoadTexture(renderPopup, "images/tokens.png");
         play_sound(stream1, wav_data1, wav_len1);
         List_ouvert = 1;
     }

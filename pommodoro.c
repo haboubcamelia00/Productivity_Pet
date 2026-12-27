@@ -11,7 +11,7 @@ void ouvrir_POMME(SDL_AudioStream *stream1, const Uint8 *wav_data1, Uint32 wav_l
     {
         SDL_StartTextInput(pop_up);
         fond_window_pomodoro = IMG_LoadTexture(renderPopup, "images/pomodoro_fond.png");
-        tokens_pomodoro_Image = IMG_LoadTexture(renderPopup, "images/cpt_tokens_Image.png");
+        tokens_pomodoro_Image = IMG_LoadTexture(renderPopup, "images/tokens.png");
         play_sound(stream1, wav_data1, wav_len1);
         pomme_ouvert = 1;
     }
