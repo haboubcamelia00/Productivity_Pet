@@ -180,4 +180,8 @@ void close_clothe(void);
 
     /* Dessin de toute la fenêtre TO-DO (sans SDL_RenderPresent) */
     void todo_dessiner(SDL_Renderer *render, int tokens, SDL_Texture *lapin, SDL_Texture *icone_tokens);
+
+
+    /*naoufal : */
+    void shop_evenement(const SDL_Event *e, int *tokens);
 #endif

@@ -171,7 +171,7 @@ int main(int argc, char *argv[])
                 {
                     ouvrir_list( stream1, wav_data1, wav_len1);
                 }
-                if (SDL_PointInRectFloat(&Souris, &icone_shop) && (shop_ouvert == 0))
+                if (SDL_PointInRectFloat(&Souris, &icone_shop) && (shop_ouvert == 0) && (pop_up == NULL))
                 {
                     ouvrir_shop();
                     play_sound(stream1, wav_data1, wav_len1);
@@ -250,6 +250,7 @@ int main(int argc, char *argv[])
             {
                 pomodoro_evenement(event, SDL_GetWindowID(pop_up));
             }
+            if (shop_ouvert) shop_evenement(&event, &tokens);
 
 
         }
@@ -286,6 +287,8 @@ int main(int argc, char *argv[])
         float dt = (mtn - avant)/1000.0f;
         avant = mtn;
 
+
+        if (shop_ouvert) dessin_shop();
         if (List_ouvert)
         {
             todo_dessiner(renderPopup, tokens, lapin_Image, tokens_list_Image);
@@ -345,6 +348,7 @@ int main(int argc, char *argv[])
     if (clothe_ouvert) close_clothe();
     if (arreter_out)   confirmer_arret_close();
     else if (pop_up_out) fermer_promenade_finnie();
+    
 
     /* Fenetre principale : */
 
@@ -353,6 +357,7 @@ int main(int argc, char *argv[])
     SDL_free(wav_data1);
     SDL_free(wav_data2);
     
+  
     SDL_DestroyRenderer(render_acceuil);
     SDL_DestroyWindow(window_Acceuil);
     TTF_Quit();
