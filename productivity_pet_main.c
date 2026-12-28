@@ -95,10 +95,8 @@ int main(int argc, char *argv[])
                 *point_blanc_mv = IMG_LoadTexture(render_acceuil, "images/progression_barre_blanc.png"),
                 *carre_progression_barre_blanc = IMG_LoadTexture(render_acceuil, "images/progression_carre_blanc.png"),
                 *icone_barre_eat_image = IMG_LoadTexture(render_acceuil, "images/Satiety_bar.png"),
-                *icone_barre_happy_image = IMG_LoadTexture(render_acceuil, "images/MOOD_1.png"),
                 *icone_barre_sleep_image = IMG_LoadTexture(render_acceuil, "images/icone_sleep_barre.png"),
                 
-
                 *barre_vie_vide_image = IMG_LoadTexture(render_acceuil, "images/Brre_de_pregres_vide.png"), 
                 
                 
@@ -115,7 +113,11 @@ int main(int argc, char *argv[])
     point_vie_fix_image[1] = IMG_LoadTexture(render_acceuil, "images/progression_barre_gris.png");
     carre_vie_image[1] = IMG_LoadTexture(render_acceuil, "images/progression_carre_gris.png");
     point_vie_mv_image[1] = IMG_LoadTexture(render_acceuil, "images/progression_barre_gris.png");
-
+    icone_barre_happy_image[0] = IMG_LoadTexture(render_acceuil, "images/MOOD_1.png");
+    icone_barre_happy_image[1] = IMG_LoadTexture(render_acceuil, "images/MOOD_2.png");
+    icone_barre_happy_image[2] = IMG_LoadTexture(render_acceuil, "images/MOOD_3.png");
+    icone_barre_happy_image[3] = IMG_LoadTexture(render_acceuil, "images/MOOD_4.png");
+    icone_barre_happy_image[4] = IMG_LoadTexture(render_acceuil, "images/MOOD_5.png");
 
     if (!Fond_Acceuil_Image || !icone_to_do_list_Image || !Pomodoro_icone_Image || !Icone_shop_Image || !icone_sleep_Image || !icone_eat_Image || !icone_clothe_Image || !icone_out_Image)
     {
@@ -326,14 +328,11 @@ int main(int argc, char *argv[])
         SDL_RenderTexture(render_acceuil, point_blanc_mv, NULL, &progression_BLANC_SLEEP_mv);
         SDL_RenderTexture(render_acceuil, point_blanc_mv, NULL, &progression_BLANC_HAPPY_mv);
         SDL_RenderTexture(render_acceuil, carre_progression_barre_blanc, NULL, &carre_BLANC_EAT_mv);
-        SDL_RenderTexture(render_acceuil,  carre_progression_barre_blanc, NULL, &carre_BLANC_SLEEP_mv);
-        SDL_RenderTexture(render_acceuil,  carre_progression_barre_blanc, NULL, &carre_BLANC_HAPPY_mv);
+        SDL_RenderTexture(render_acceuil, carre_progression_barre_blanc, NULL, &carre_BLANC_SLEEP_mv);
+        SDL_RenderTexture(render_acceuil, carre_progression_barre_blanc, NULL, &carre_BLANC_HAPPY_mv);
 
         SDL_RenderTexture(render_acceuil,  barre_vie_vide_image, NULL, &barre_vie_vide);
-        if(vie == 1)
-        {
-            
-        }
+
         if(vie == 1)
         {
             SDL_RenderTexture(render_acceuil,  point_vie_fix_image[0], NULL, &point_vie_fix);
@@ -355,7 +354,8 @@ int main(int argc, char *argv[])
         SDL_RenderTexture(render_acceuil, icone_sleep_Image, NULL, &icone_sleep);
 
         SDL_RenderTexture(render_acceuil, icone_barre_eat_image, NULL, &icone_barre_eat);
-        SDL_RenderTexture(render_acceuil, icone_barre_happy_image, NULL, &icone_barre_happy);
+        set_mood(&mood, progression_BLANC_HAPPY_mv);
+        SDL_RenderTexture(render_acceuil, icone_barre_happy_image[mood], NULL, &icone_barre_happy);
         SDL_RenderTexture(render_acceuil, icone_barre_sleep_image, NULL, &icone_barre_sleep);
 
         SDL_RenderTexture(render_acceuil, cpt_food_Image, NULL, &cpt_food);

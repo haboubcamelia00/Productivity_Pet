@@ -39,7 +39,8 @@
 extern int finni, arreter_out, run, pomme_ouvert,
        List_ouvert, shop_ouvert, out_ouvert,
        clothe_ouvert, promenade, bunny_frame, collected,
-       difficulte, haut, cool, caught, finni_eat, finni_sleep, finni_happy;
+       difficulte, haut, cool, caught, finni_eat, finni_sleep,
+       finni_happy, mood;
 extern int popup_cooldown, vie;
 extern float bunny_timmer, T;
 extern float timer_suspendu;
@@ -66,6 +67,7 @@ void cooldown_non_finni(void);
 void demarer_cooldown(void);
 void dessin_cooldown_popup(void);
 void TIMER_OUT(void);
+void set_mood(int *mood, SDL_FRect rec);
 
 SDL_Texture *charger(SDL_Renderer *r, const char *fichier);
 
@@ -80,7 +82,7 @@ extern SDL_Texture *cooldown_non_finni_image, *Forground_out_image, *Forground_o
                    *difficulte_image[6], *back_button_image, *Got_reward_out_image,
                    *cercle_progression_barre_blanc, *carre_progression_barre_blanc,
                    *barre_fixe, *point_blanc_fixe, *point_blanc_mv, *icone_barre_eat_image, *icone_barre_sleep_image,
-                   *icone_barre_happy_image, *barre_vie_vide_image, *point_vie_fix_image[2],
+                   *icone_barre_happy_image[5], *barre_vie_vide_image, *point_vie_fix_image[2],
                    *carre_vie_image[2], *point_vie_mv_image[2], *coeur_vie_image[3];
 
 extern SDL_FRect progression_rose_rose_OUT, progression_rose_OUT_fix, progression_rose_OUT,
