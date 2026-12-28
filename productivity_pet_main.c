@@ -184,14 +184,14 @@ int main(int argc, char *argv[])
                 if (SDL_PointInRectFloat(&Souris, &icone_pomodoro) && (pomme_ouvert == 0) && (pop_up == NULL))
                 {
                     ouvrir_POMME(stream1, wav_data1, wav_len1);
-                    update_barre_vie(&point_vie_fix, &carre_vie, 10, &vie);
+                    update_barre_vie(&point_vie_fix, &carre_vie, 15, &vie);
                 }
 
                 if (SDL_PointInRectFloat(&Souris, &icone_out) && (out_ouvert == 0) && (cool) && (pop_up == NULL))
                 {
                     ouvrir_OUT();
                     update_barre(&progression_BLANC_HAPPY_mv, &carre_BLANC_HAPPY_mv, 130.0f);
-                    update_barre_vie(&point_vie_fix, &carre_vie, 60, &vie);
+                    update_barre_vie(&point_vie_fix, &carre_vie, 10, &vie);
                 }
                 else if (SDL_PointInRectFloat(&Souris, &icone_out) && (out_ouvert == 0) && !(cool) && !(finni))
                 {
@@ -207,12 +207,12 @@ int main(int argc, char *argv[])
                 {
                     ouvrir_shop();
                     play_sound(stream1, wav_data1, wav_len1);
-                    update_barre_vie(&point_vie_fix, &carre_vie, 5, &vie);
+                    update_barre_vie(&point_vie_fix, &carre_vie, 1, &vie);
                 }
                 if (SDL_PointInRectFloat(&Souris, &icone_clothe) && (clothe_ouvert == 0) && (pop_up == NULL))
                 {
                     ouvrir_clothe();
-                    update_barre_vie(&point_vie_fix, &carre_vie, 5, &vie);
+                    update_barre_vie(&point_vie_fix, &carre_vie, 1, &vie);
                 }
                 if (SDL_PointInRectFloat(&Souris, &icone_eat))   
                 {
@@ -226,7 +226,7 @@ int main(int argc, char *argv[])
                     pet_toggle_sleep(&mon_pet);
                     update_barre(&progression_BLANC_SLEEP_mv, &carre_BLANC_SLEEP_mv, 130.0f);
                     update_barre(&progression_BLANC_HAPPY_mv, &carre_BLANC_HAPPY_mv, 130.0f);
-                    update_barre_vie(&point_vie_fix, &carre_vie, 60, &vie);
+                    update_barre_vie(&point_vie_fix, &carre_vie, 5, &vie);
                 }
             }
             if ((event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) && (event.button.button == SDL_BUTTON_LEFT))

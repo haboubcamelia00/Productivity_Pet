@@ -5,7 +5,7 @@
 
 void ouvrir_POMME(SDL_AudioStream *stream1, const Uint8 *wav_data1, Uint32 wav_len1)
 {
-    pop_up = SDL_CreateWindow("Pommodoro :", 480, 900, SDL_WINDOW_BORDERLESS | SDL_WINDOW_ALWAYS_ON_TOP);
+    pop_up = SDL_CreateWindow("Pommodoro :", 480, 900, SDL_WINDOW_BORDERLESS );
     renderPopup = SDL_CreateRenderer(pop_up, NULL);
     if (pop_up && renderPopup)
     {
