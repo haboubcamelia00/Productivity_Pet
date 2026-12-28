@@ -73,7 +73,7 @@ void pomodoro_demarrer(void)
     pomo_reste = (float)total;
     pomo_etat = POMO_MARCHE;
 }
-
+/*travail camelia */
 void close_POMME()
 {
     if (!pomme_ouvert) return;
@@ -89,7 +89,7 @@ void close_POMME()
     pomme_ouvert = 0;
 }
 
-
+/*travail meriem*/
 /* ======================================================================
  * Événements de la fenêtre Pomodoro
  * ====================================================================== */
@@ -243,7 +243,7 @@ void pomodoro_dessiner_champ(SDL_Renderer *render, SDL_FRect zone, int numero)
         actif = 1;
     }
 
-    /* fond crème + contour bleu nuit */
+    /* fond blanc + contur blue nuiy*/
     SDL_SetRenderDrawColor(render, 255, 252, 246, 255);
     SDL_RenderFillRect(render, &zone);
     SDL_SetRenderDrawColor(render, 38, 30, 78, 255);
@@ -295,7 +295,7 @@ void pomodoro_dessiner_cercle(SDL_Renderer *render, float progression)
 }
 
 /* ======================================================================
- * Dessin de toute la fenêtre Pomodoro (sans SDL_RenderPresent)
+ * Dessin de toute la fenêtre Pomodoro 
  * ====================================================================== */
 void pomodoro_dessiner(SDL_Renderer *render, SDL_Texture *fond)
 {
