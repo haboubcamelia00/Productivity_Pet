@@ -23,7 +23,7 @@ static const SDL_FRect zone_saisie    = {20.0f, 70.0f, 340.0f, 40.0f},
 /*camelia */
 void ouvrir_list(SDL_AudioStream *stream1, const Uint8 *wav_data1, Uint32 wav_len1)
 {
-    pop_up = SDL_CreateWindow("TO-DO :", 480, 680, 0);
+    pop_up = SDL_CreateWindow("TO-DO :", 480, 680, SDL_WINDOW_ALWAYS_ON_TOP);
     renderPopup = SDL_CreateRenderer(pop_up, NULL);
     if (pop_up && renderPopup)
     {

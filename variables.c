@@ -6,7 +6,7 @@
 int finni = 0, arreter_out = 0, run = 1, pomme_ouvert = 0,
     List_ouvert = 0, shop_ouvert = 0, out_ouvert = 0,
     clothe_ouvert = 0, promenade = 0, bunny_frame = 1, collected = 0,
-    difficulte = 1, haut = 1, cool = 1, popup_cooldown = 0, caught = 0;
+    difficulte = 1, haut = 1, cool = 1, popup_cooldown = 0, caught = 0, vie = 1;
 float bunny_timmer = 0.0f, T = Temps_cooldown;
 
 SDL_Window *pop_up_out = NULL;
@@ -34,8 +34,9 @@ SDL_Texture *Forground_out_image = NULL, *Forground_out_DUPP_image = NULL, *Fond
             *button_jump_image[2] = {NULL, NULL}, *token_to_collect = NULL, *food_to_collect = NULL,
             *difficulte_image[6] = {NULL, NULL, NULL, NULL, NULL, NULL}, *cooldown_non_finni_image = NULL,
             *back_button_image = NULL, *Got_reward_out_image = NULL, *cercle_progression_barre_blanc = NULL,
-            *carre_progression_barre_blanc = NULL;
-
+            *carre_progression_barre_blanc = NULL, *coeur_vie_image[3] = {NULL, NULL, NULL}, *point_vie_fix_image[2] = {NULL, NULL},
+            *carre_vie_image[2] = {NULL, NULL}, *point_vie_mv_image[2] = {NULL, NULL}, *bunny_acceuil_image[11] = {NULL};
+        
 TTF_Font *timmer_cooldown = NULL;
 
 SDL_FRect progression_rose_rose_OUT = {32.0f, 755.0f, 5.0f, 15.0f},
@@ -61,18 +62,27 @@ SDL_FRect progression_rose_rose_OUT = {32.0f, 755.0f, 5.0f, 15.0f},
           high = {330.0f, 75.0f, 120.0f, 60.0f},
           back_button = {20.0f, 20.5f, 30.0f, 30.0f},
           Got_reward_out = {90.0f, 150.0f, 300.0f, 77.0f},
-          barre_progres_eat = {28.0f, 675.0f, 430.0f, 30.0f},
-          barre_progres_sleep = {28.0f, 715.0f, 430.0f, 30.0f},
-          barre_progres_happy = {28.0f, 755.0f, 430.0f, 30.0f},
-          progression_BLANC_EAT_fix = {33.0f, 679.0f, 20.0f, 20.0f},
-          progression_BLANC_SLEEP_fix = {33.0f, 719.0f, 20.0f, 20.0f},
-          progression_BLANC_HAPPY_fix = {33.0f, 759.0f, 20.0f, 20.0f},
-          progression_BLANC_EAT_mv = {432.0f, 679.0f, 20.0f, 20.0f},
-          progression_BLANC_SLEEP_mv = {432.0f, 719.0f, 20.0f, 20.0f},
-          progression_BLANC_HAPPY_mv = {432.0f, 759.0f, 20.0f, 20.0f},
-          carre_BLANC_EAT_mv = {40.0f, 679.0f, 402.0f, 20.0f},
-          carre_BLANC_SLEEP_mv = {40.0f, 719.0f, 402.0f, 20.0f},
-          carre_BLANC_HAPPY_mv = {40.0f, 759.0f, 402.0f, 20.0f};
+          barre_progres_eat = {60.0f, 691.0f, 398.0f, 20.0f},
+          barre_progres_sleep = {60.0f, 725.0f, 398.0f, 20.0f},
+          barre_progres_happy = {60.0f, 755.0f, 398.0f, 20.0f},
+          progression_BLANC_EAT_fix = {64.0f, 695.0f, 11.0f, 11.0f},
+          progression_BLANC_SLEEP_fix = {64.0f, 729.0f, 11.0f, 11.0f},
+          progression_BLANC_HAPPY_fix = {64.0f, 759.0f, 11.0f, 11.0f},
+          progression_BLANC_EAT_mv = {443.0f, 695.0f, 11.0f, 11.0f},
+          progression_BLANC_SLEEP_mv = {443.0f, 729.0f, 11.0f, 11.0f},
+          progression_BLANC_HAPPY_mv = {443.0f, 759.0f, 11.0f, 11.0f},
+          carre_BLANC_EAT_mv = {72.0f, 695.0f, 377.0f, 11.0f},
+          carre_BLANC_SLEEP_mv = {72.0f, 729.0f, 377.0f, 11.0f},
+          carre_BLANC_HAPPY_mv = {72.0f, 759.0f, 377.0f, 11.0f},
+          icone_barre_eat = {10.0f, 677.0f, 35.0f, 35.0f},
+          icone_barre_sleep = {10.0f, 709.0f, 35.0f, 35.0f},
+          icone_barre_happy = {10.0f, 752.0f, 35.0f, 35.0f},
+          barre_vie_vide = {200.0f, 20.0f, 260.0f, 20.0f},
+          point_vie_fix = {203.0f, 24.0f, 11.0f, 11.0f},
+          carre_vie = {206.0f, 24.0f, 245.0f, 11.0f},
+          point_vie_mv = {445.0f, 24.0f, 11.0f, 11.0f},
+          coeur_vie = {445.0f, 15.0f, 30.0f, 30.0f};
+/*coeur = {203.0f, 24.0f, 15.0f, 15.0f},*/
 
 void progression_barre(const float v_progression, int *progres, float dt)
 {
@@ -97,30 +107,72 @@ void progression_barre(const float v_progression, int *progres, float dt)
 
     void progression_barre_inverse (const float v_progression, float dt, SDL_FRect *progression_rose_OUT, SDL_FRect *progression_rose_rose_OUT)
     {
-        if ((progression_rose_OUT->x >= 33))
+        if ((progression_rose_OUT->x >= 64))
     {
         progression_rose_rose_OUT->w -= v_progression * dt;
         progression_rose_OUT->x -= v_progression * dt;
     }
-    else if ((progression_rose_OUT->x < 33))
+    else if ((progression_rose_OUT->x < 64))
     {
-        progression_rose_rose_OUT->w = 402.0f;
-        progression_rose_OUT->x = 432.0f;
+        progression_rose_rose_OUT->w = 5.0f;
+        progression_rose_OUT->x = 64.0f;
+    }
+    }
+
+    void progression_barre_Vie (const float v_progression, float dt, SDL_FRect *point_vie_fix, SDL_FRect *carre_mv, int *progres)
+    {
+        if ((point_vie_fix->x <= 445) && (*progres))
+    {
+        carre_mv->w -= v_progression * dt;
+        carre_mv->x += v_progression * dt;
+        point_vie_fix->x += v_progression * dt;
+    }
+    else
+    {
+        carre_mv->w = 2.0f;
+        carre_mv->x = 447.0f;
+        point_vie_fix->x = 445.0f;
+        *progres = 0;
     }
     }
 
     void update_barre(SDL_FRect *progression_BLANC_HAPPY_mv, SDL_FRect *carre_BLANC_HAPPY_mv, float incrementation)
     {
-        if ((progression_BLANC_HAPPY_mv->x +incrementation)<= 432)
+        if ((progression_BLANC_HAPPY_mv->x +incrementation)<= 443)
         {
             progression_BLANC_HAPPY_mv->x += incrementation;
             carre_BLANC_HAPPY_mv->w += incrementation;
         }
         else
         {
-            progression_BLANC_HAPPY_mv->x = 432;
-            carre_BLANC_HAPPY_mv->w = 402;
+            progression_BLANC_HAPPY_mv->x = 443;
+            carre_BLANC_HAPPY_mv->w = 377;
         }
+    }
+
+    void update_barre_vie (SDL_FRect *point_mv, SDL_FRect *carre_mv, float incrementation, int *progres)
+    {
+    if(*progres == 0)
+    {
+        *progres = 1;
+    }
+    if (((point_mv->x +incrementation)<= 445))
+    {
+        carre_mv->w  += incrementation;
+        point_mv->x += incrementation;
+    }
+    else if ((point_mv->x < 203))
+    {
+        carre_mv->w = 245.0f;
+        carre_mv->x = 206.0f;
+        point_mv->x = 445.0f;
+    }
+    else
+    {
+        carre_mv->w = 245.0f;
+        carre_mv->x = 206.0f;
+        point_mv->x = 445.0f;
+    }
     }
 
     
@@ -225,6 +277,8 @@ void progression_barre(const float v_progression, int *progres, float dt)
 
             SDL_RenderPresent(render_pop_up_out);
          }
+
+         
 
          /*variables utilisees par meriem : */
          char texte[64];
