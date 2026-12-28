@@ -350,12 +350,12 @@ int main(int argc, char *argv[])
 
         SDL_RenderTexture(render_acceuil, cpt_food_Image, NULL, &cpt_food);
         SDL_RenderTexture(render_acceuil, cpt_tokens_Image, NULL, &cpt_tokens);
-        SDL_SetRenderDrawColor(render_acceuil, 100, 100, 200, 255);
+        SDL_SetRenderDrawColor(render_acceuil, 150, 0, 50, 255);
         SDL_SetRenderScale(render_acceuil, 2.0f, 2.0f);
         SDL_snprintf(texte, sizeof(texte), " : %d", nourriture);
-        SDL_RenderDebugText(render_acceuil, 30.0f, 45.0f, texte);
+        SDL_RenderDebugText(render_acceuil, 25.0f, 45.0f, texte);
         SDL_snprintf(texte, sizeof(texte), " : %d", tokens);
-        SDL_RenderDebugText(render_acceuil, 30.0f, 73.0f, texte);
+        SDL_RenderDebugText(render_acceuil, 25.0f, 73.0f, texte);
         SDL_SetRenderScale(render_acceuil, 1.0f, 1.0f);
 
         pet_draw_hud_overlay(render_acceuil, &mon_pet, 480.0f, 900.0f);
