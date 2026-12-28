@@ -36,7 +36,7 @@ SDL_Texture *Forground_out_image = NULL, *Forground_out_DUPP_image = NULL, *Fond
             *back_button_image = NULL, *Got_reward_out_image = NULL, *cercle_progression_barre_blanc = NULL,
             *carre_progression_barre_blanc = NULL, *coeur_vie_image[3] = {NULL, NULL, NULL}, *point_vie_fix_image[2] = {NULL, NULL},
             *carre_vie_image[2] = {NULL, NULL}, *point_vie_mv_image[2] = {NULL, NULL}, *bunny_acceuil_image[11] = {NULL};
-        
+
 TTF_Font *timmer_cooldown = NULL;
 
 SDL_FRect progression_rose_rose_OUT = {32.0f, 755.0f, 5.0f, 15.0f},
@@ -211,7 +211,7 @@ void progression_barre(const float v_progression, int *progres, float dt)
             if (pop_up_out || finni || arreter_out) return;
                 pop_up_out = SDL_CreateWindow("", 480, 900, SDL_WINDOW_BORDERLESS);
                 render_pop_up_out = SDL_CreateRenderer(pop_up_out, NULL);
-                cooldown_non_finni_image = IMG_LoadTexture(render_pop_up_out, "cooldown_non_finni_out.png");
+                cooldown_non_finni_image = IMG_LoadTexture(render_pop_up_out, "images/cooldown_non_finni_out.png");
                 SDL_RenderTexture(render_pop_up_out, cooldown_non_finni_image, NULL, &finni_rec);
                 SDL_RenderPresent(render_pop_up_out);
                 popup_cooldown = 1;
@@ -277,8 +277,6 @@ void progression_barre(const float v_progression, int *progres, float dt)
 
             SDL_RenderPresent(render_pop_up_out);
          }
-
-         
 
          /*variables utilisees par meriem : */
          char texte[64];

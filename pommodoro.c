@@ -3,6 +3,8 @@
 #include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
 
+static SDL_Texture *pomo_back_button_image;
+
 void ouvrir_POMME(SDL_AudioStream *stream1, const Uint8 *wav_data1, Uint32 wav_len1)
 {
     pop_up = SDL_CreateWindow("Pommodoro :", 480, 900, SDL_WINDOW_BORDERLESS | SDL_WINDOW_ALWAYS_ON_TOP);
@@ -12,6 +14,7 @@ void ouvrir_POMME(SDL_AudioStream *stream1, const Uint8 *wav_data1, Uint32 wav_l
         SDL_StartTextInput(pop_up);
         fond_window_pomodoro = IMG_LoadTexture(renderPopup, "images/pomodoro_fond.png");
         tokens_pomodoro_Image = IMG_LoadTexture(renderPopup, "images/tokens.png");
+        pomo_back_button_image = IMG_LoadTexture(renderPopup, "images/Go_back.png");
         play_sound(stream1, wav_data1, wav_len1);
         pomme_ouvert = 1;
     }
@@ -19,7 +22,7 @@ void ouvrir_POMME(SDL_AudioStream *stream1, const Uint8 *wav_data1, Uint32 wav_l
 
 void dessin_POMME()
 {
-    SDL_SetRenderDrawColor(renderPopup, 200, 60, 60, 255);
+    SDL_SetRenderDrawColor(renderPopup, 255, 255, 255, 255);
     SDL_RenderClear(renderPopup);
     SDL_RenderPresent(renderPopup);
 }
@@ -80,10 +83,12 @@ void close_POMME()
     SDL_StopTextInput(pop_up);
     SDL_DestroyTexture(fond_window_pomodoro);
     SDL_DestroyTexture(tokens_pomodoro_Image);
+    SDL_DestroyTexture(pomo_back_button_image);
     SDL_DestroyRenderer(renderPopup);
     SDL_DestroyWindow(pop_up);
     fond_window_pomodoro = NULL;
     tokens_pomodoro_Image = NULL;
+    pomo_back_button_image = NULL;
     renderPopup = NULL;
     pop_up = NULL;
     pomme_ouvert = 0;
@@ -303,6 +308,7 @@ void pomodoro_dessiner(SDL_Renderer *render, SDL_Texture *fond)
     char texte_bouton[10];
 
     SDL_RenderTexture(render, fond, NULL, NULL);
+    SDL_RenderTexture(render, pomo_back_button_image, NULL, &back_button);
 
     if (pomo_etat == POMO_REGLAGE)
     {
