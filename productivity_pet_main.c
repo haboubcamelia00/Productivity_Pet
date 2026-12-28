@@ -194,11 +194,13 @@ int main(int argc, char *argv[])
                 {
                     pet_feed(&mon_pet);
                     update_barre(&progression_BLANC_EAT_mv, &carre_BLANC_EAT_mv, 130.0f);
+                    update_barre(&progression_BLANC_HAPPY_mv, &carre_BLANC_HAPPY_mv, 50.0f);
                 }
                 if (SDL_PointInRectFloat(&Souris, &icone_sleep)) 
                 {
                     pet_toggle_sleep(&mon_pet);
                     update_barre(&progression_BLANC_SLEEP_mv, &carre_BLANC_SLEEP_mv, 130.0f);
+                    update_barre(&progression_BLANC_HAPPY_mv, &carre_BLANC_HAPPY_mv, 130.0f);
                 }
             }
             if ((event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) && (event.button.button == SDL_BUTTON_LEFT))
