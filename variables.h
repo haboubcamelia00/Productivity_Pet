@@ -10,9 +10,9 @@
 #define vitesse_progression_OUT 0.226f /*environ 30 min, a peine plus*/
 #define DUREE_SUSPENDU 0.18f
 #define Temps_cooldown 3600.0f /* en (s), donc 1h */
-#define vitesse_sleep 2.712/*cycles de 3h toutes les 6h, donc la barre atteint 0 toutes les 6h*/
-#define vitesse_eat 3.616f /*l'ideal est de nourrir trois fois par jour, donc elle se remet a 0 toutes les 8h*/
-#define vitesse_happy 7.232 /*12h pour arriver a 0*/
+#define vitesse_sleep (399.0f / (6 * 3600)) /*cycles de 3h toutes les 6h, donc la barre atteint 0 toutes les 6h*/
+#define vitesse_eat (399.0f / (8 * 3600)) /*l'ideal est de nourrir trois fois par jour, donc elle se remet a 0 toutes les 8h*/
+#define vitesse_happy (399.0f / (12 * 3600)) /*12h pour arriver a 0*/
 
 /*les constantes meriem*/
 #define POMO_MAX_HEURES          12     /* durée maximale qu'on peut choisir */
