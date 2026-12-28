@@ -24,7 +24,7 @@ SDL_Texture *charger(SDL_Renderer *r, const char *fichier)
 void ouvrir_OUT()
 {
     
-    pop_up = SDL_CreateWindow("OUTSIDE :", 480, 900, SDL_WINDOW_BORDERLESS);
+    pop_up = SDL_CreateWindow("OUTSIDE :", 480, 900, SDL_WINDOW_BORDERLESS | SDL_WINDOW_ALWAYS_ON_TOP);
     if (!pop_up) { printf("erreur window : %s\n", SDL_GetError()); return; }
     renderPopup = SDL_CreateRenderer(pop_up, NULL);
     if (!renderPopup) { printf("erreur renderer : %s\n", SDL_GetError()); SDL_DestroyWindow(pop_up); pop_up = NULL; return; }

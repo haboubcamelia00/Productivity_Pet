@@ -273,7 +273,7 @@ void pet_draw_hud_overlay(SDL_Renderer *r, const PetState *pet, float win_w, flo
 void ouvrir_clothe(void)
 {
     if (pop_up) return;                       /* un autre popup est deja ouvert */
-    pop_up = SDL_CreateWindow("DRESS-UP :", 480, 470, 0);
+    pop_up = SDL_CreateWindow("DRESS-UP :", 480, 470, SDL_WINDOW_BORDERLESS | SDL_WINDOW_ALWAYS_ON_TOP);
     if (!pop_up) { printf("erreur window dress_up : %s\n", SDL_GetError()); return; }
     renderPopup = SDL_CreateRenderer(pop_up, NULL);
     if (!renderPopup)

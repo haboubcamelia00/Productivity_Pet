@@ -94,11 +94,30 @@ int main(int argc, char *argv[])
                 *point_blanc_fixe = IMG_LoadTexture(render_acceuil, "images/progression_barre_blanc.png"),
                 *point_blanc_mv = IMG_LoadTexture(render_acceuil, "images/progression_barre_blanc.png"),
                 *carre_progression_barre_blanc = IMG_LoadTexture(render_acceuil, "images/progression_carre_blanc.png"),
+                *icone_barre_eat_image = IMG_LoadTexture(render_acceuil, "images/Satiety_bar.png"),
+                *icone_barre_happy_image = IMG_LoadTexture(render_acceuil, "images/MOOD_1.png"),
+                *icone_barre_sleep_image = IMG_LoadTexture(render_acceuil, "images/icone_sleep_barre.png"),
+                
+
+                *barre_vie_vide_image = IMG_LoadTexture(render_acceuil, "images/Brre_de_pregres_vide.png"), 
+                
+                
 
                 *cpt_food_Image = IMG_LoadTexture(render_acceuil, "images/food.png"),
                 *cpt_tokens_Image = IMG_LoadTexture(render_acceuil, "images/tokens.png");
 
-    if (!Fond_Acceuil_Image || !icone_to_do_list_Image || !Pomodoro_icone_Image || !Icone_shop_Image || !icone_sleep_Image || !icone_eat_Image || !icone_clothe_Image || !icone_out_Image )
+    coeur_vie_image[0] = IMG_LoadTexture(render_acceuil, "images/coeur0.png");
+    coeur_vie_image[1] = IMG_LoadTexture(render_acceuil, "images/coeur1.png");
+    coeur_vie_image[2] = IMG_LoadTexture(render_acceuil, "images/coeur1.png");
+    point_vie_fix_image[0] = IMG_LoadTexture(render_acceuil, "images/progression_barre_rouge.png");
+    carre_vie_image[0] = IMG_LoadTexture(render_acceuil, "images/progression_carre_rouge.png");
+    point_vie_mv_image[0] = IMG_LoadTexture(render_acceuil, "images/progression_barre_rouge.png");
+    point_vie_fix_image[1] = IMG_LoadTexture(render_acceuil, "images/progression_barre_gris.png");
+    carre_vie_image[1] = IMG_LoadTexture(render_acceuil, "images/progression_carre_gris.png");
+    point_vie_mv_image[1] = IMG_LoadTexture(render_acceuil, "images/progression_barre_gris.png");
+
+
+    if (!Fond_Acceuil_Image || !icone_to_do_list_Image || !Pomodoro_icone_Image || !Icone_shop_Image || !icone_sleep_Image || !icone_eat_Image || !icone_clothe_Image || !icone_out_Image)
     {
         printf("erreur texture : %s \n", SDL_GetError());
         SDL_DestroyRenderer(render_acceuil);
@@ -165,12 +184,14 @@ int main(int argc, char *argv[])
                 if (SDL_PointInRectFloat(&Souris, &icone_pomodoro) && (pomme_ouvert == 0) && (pop_up == NULL))
                 {
                     ouvrir_POMME(stream1, wav_data1, wav_len1);
+                    update_barre_vie(&point_vie_fix, &carre_vie, 10, &vie);
                 }
 
                 if (SDL_PointInRectFloat(&Souris, &icone_out) && (out_ouvert == 0) && (cool) && (pop_up == NULL))
                 {
                     ouvrir_OUT();
                     update_barre(&progression_BLANC_HAPPY_mv, &carre_BLANC_HAPPY_mv, 130.0f);
+                    update_barre_vie(&point_vie_fix, &carre_vie, 60, &vie);
                 }
                 else if (SDL_PointInRectFloat(&Souris, &icone_out) && (out_ouvert == 0) && !(cool) && !(finni))
                 {
@@ -180,27 +201,32 @@ int main(int argc, char *argv[])
                 if (SDL_PointInRectFloat(&Souris, &icone_list) && (List_ouvert == 0) && (pop_up == NULL))
                 {
                     ouvrir_list( stream1, wav_data1, wav_len1);
+                    update_barre_vie(&point_vie_fix, &carre_vie, 6, &vie);
                 }
                 if (SDL_PointInRectFloat(&Souris, &icone_shop) && (shop_ouvert == 0) && (pop_up == NULL))
                 {
                     ouvrir_shop();
                     play_sound(stream1, wav_data1, wav_len1);
+                    update_barre_vie(&point_vie_fix, &carre_vie, 5, &vie);
                 }
                 if (SDL_PointInRectFloat(&Souris, &icone_clothe) && (clothe_ouvert == 0) && (pop_up == NULL))
                 {
                     ouvrir_clothe();
+                    update_barre_vie(&point_vie_fix, &carre_vie, 5, &vie);
                 }
                 if (SDL_PointInRectFloat(&Souris, &icone_eat))   
                 {
                     pet_feed(&mon_pet);
                     update_barre(&progression_BLANC_EAT_mv, &carre_BLANC_EAT_mv, 130.0f);
                     update_barre(&progression_BLANC_HAPPY_mv, &carre_BLANC_HAPPY_mv, 50.0f);
+                    update_barre_vie(&point_vie_fix, &carre_vie, 80, &vie);
                 }
                 if (SDL_PointInRectFloat(&Souris, &icone_sleep)) 
                 {
                     pet_toggle_sleep(&mon_pet);
                     update_barre(&progression_BLANC_SLEEP_mv, &carre_BLANC_SLEEP_mv, 130.0f);
                     update_barre(&progression_BLANC_HAPPY_mv, &carre_BLANC_HAPPY_mv, 130.0f);
+                    update_barre_vie(&point_vie_fix, &carre_vie, 60, &vie);
                 }
             }
             if ((event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) && (event.button.button == SDL_BUTTON_LEFT))
@@ -285,6 +311,7 @@ int main(int argc, char *argv[])
         SDL_RenderTexture(render_acceuil, Fond_Acceuil_Image, NULL, &Fond_Acceuil);
 
         pet_draw(render_acceuil, &mon_pet, 240.0f, 450.0f);
+
         SDL_RenderTexture(render_acceuil, Icone_shop_Image, NULL, &icone_shop);
         SDL_RenderTexture(render_acceuil, icone_to_do_list_Image, NULL, &icone_list);
         SDL_RenderTexture(render_acceuil, Pomodoro_icone_Image, NULL, &icone_pomodoro);
@@ -301,12 +328,35 @@ int main(int argc, char *argv[])
         SDL_RenderTexture(render_acceuil, carre_progression_barre_blanc, NULL, &carre_BLANC_EAT_mv);
         SDL_RenderTexture(render_acceuil,  carre_progression_barre_blanc, NULL, &carre_BLANC_SLEEP_mv);
         SDL_RenderTexture(render_acceuil,  carre_progression_barre_blanc, NULL, &carre_BLANC_HAPPY_mv);
+
+        SDL_RenderTexture(render_acceuil,  barre_vie_vide_image, NULL, &barre_vie_vide);
+        if(vie == 1)
+        {
+            
+        }
+        if(vie == 1)
+        {
+            SDL_RenderTexture(render_acceuil,  point_vie_fix_image[0], NULL, &point_vie_fix);
+            SDL_RenderTexture(render_acceuil,  point_vie_mv_image[0], NULL, &point_vie_mv);
+            SDL_RenderTexture(render_acceuil,  carre_vie_image[0], NULL, &carre_vie);
+            SDL_RenderTexture(render_acceuil,  coeur_vie_image[1], NULL, &coeur_vie);
+        }
+        else
+        {
+            SDL_RenderTexture(render_acceuil,  point_vie_fix_image[1], NULL, &point_vie_fix);
+            SDL_RenderTexture(render_acceuil,  point_vie_mv_image[1], NULL, &point_vie_mv);
+            SDL_RenderTexture(render_acceuil,  carre_vie_image[1], NULL, &carre_vie);
+            SDL_RenderTexture(render_acceuil,  coeur_vie_image[0], NULL, &coeur_vie);
+        }
         
         SDL_RenderTexture(render_acceuil, icone_clothe_Image, NULL, &icone_clothe);
         SDL_RenderTexture(render_acceuil, icone_eat_Image, NULL, &icone_eat);
         SDL_RenderTexture(render_acceuil, icone_out_Image, NULL, &icone_out);
         SDL_RenderTexture(render_acceuil, icone_sleep_Image, NULL, &icone_sleep);
 
+        SDL_RenderTexture(render_acceuil, icone_barre_eat_image, NULL, &icone_barre_eat);
+        SDL_RenderTexture(render_acceuil, icone_barre_happy_image, NULL, &icone_barre_happy);
+        SDL_RenderTexture(render_acceuil, icone_barre_sleep_image, NULL, &icone_barre_sleep);
 
         SDL_RenderTexture(render_acceuil, cpt_food_Image, NULL, &cpt_food);
         SDL_RenderTexture(render_acceuil, cpt_tokens_Image, NULL, &cpt_tokens);
@@ -328,9 +378,16 @@ int main(int argc, char *argv[])
         avant = mtn;
 
 
-        progression_barre_inverse(vitesse_eat, dt, &progression_BLANC_EAT_mv, &carre_BLANC_EAT_mv);
-        progression_barre_inverse(vitesse_sleep, dt, &progression_BLANC_SLEEP_mv, &carre_BLANC_SLEEP_mv);
-        progression_barre_inverse(vitesse_happy, dt, &progression_BLANC_HAPPY_mv, &carre_BLANC_HAPPY_mv);
+        progression_barre_inverse(vitesse, dt, &progression_BLANC_EAT_mv, &carre_BLANC_EAT_mv);
+        progression_barre_inverse(vitesse, dt, &progression_BLANC_SLEEP_mv, &carre_BLANC_SLEEP_mv);
+        progression_barre_inverse(vitesse, dt, &progression_BLANC_HAPPY_mv, &carre_BLANC_HAPPY_mv);
+        if (vie && (point_vie_fix.x == 445.0f))
+        {
+            point_vie_fix.x = 203.0f;
+            carre_vie.x = 208.0f;
+            carre_vie.w = 245.0f;
+        }
+        progression_barre_Vie(vitesse, dt, &point_vie_fix, &carre_vie, &vie);
         if (shop_ouvert) dessin_shop();
         if (List_ouvert)
         {

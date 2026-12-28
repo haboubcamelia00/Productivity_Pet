@@ -305,7 +305,7 @@ static void afficher_detail(SDL_Renderer *r, const Boutique *b)
  
 void ouvrir_shop(void)
 {
-    pop_up = SDL_CreateWindow("Shop :", 480, 400, 0);
+    pop_up = SDL_CreateWindow("Shop :", 480, 400, SDL_WINDOW_BORDERLESS | SDL_WINDOW_ALWAYS_ON_TOP);
     renderPopup = SDL_CreateRenderer(pop_up, NULL);
     /* la boutique est dessinee en 800x600 puis reduite a la taille de la popup */
     SDL_SetRenderLogicalPresentation(renderPopup, LARGEUR_ECRAN, HAUTEUR_ECRAN,
