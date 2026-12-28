@@ -90,6 +90,10 @@ int main(int argc, char *argv[])
                 *icone_eat_Image = IMG_LoadTexture(render_acceuil, "images/feed_icone.png"),
                 *icone_clothe_Image = IMG_LoadTexture(render_acceuil, "images/clothe_icone.png"),
                 *icone_out_Image = IMG_LoadTexture(render_acceuil, "images/outside_icone.png"),
+                *barre_fixe = IMG_LoadTexture(render_acceuil, "images/Brre_de_pregres_vide.png"),
+                *point_blanc_fixe = IMG_LoadTexture(render_acceuil, "images/progression_barre_blanc.png"),
+                *point_blanc_mv = IMG_LoadTexture(render_acceuil, "images/progression_barre_blanc.png"),
+                *carre_progression_barre_blanc = IMG_LoadTexture(render_acceuil, "images/progression_carre_blanc.png"),
 
                 *cpt_food_Image = IMG_LoadTexture(render_acceuil, "images/food.png"),
                 *cpt_tokens_Image = IMG_LoadTexture(render_acceuil, "images/tokens.png");
@@ -102,6 +106,7 @@ int main(int argc, char *argv[])
         SDL_Quit();
         return 1;
     }
+    
     
 
     /*Boucle principale du jeu : */
@@ -165,6 +170,7 @@ int main(int argc, char *argv[])
                 if (SDL_PointInRectFloat(&Souris, &icone_out) && (out_ouvert == 0) && (cool) && (pop_up == NULL))
                 {
                     ouvrir_OUT();
+                    update_barre(&progression_BLANC_HAPPY_mv, &carre_BLANC_HAPPY_mv, 130.0f);
                 }
                 else if (SDL_PointInRectFloat(&Souris, &icone_out) && (out_ouvert == 0) && !(cool) && !(finni))
                 {
@@ -184,8 +190,16 @@ int main(int argc, char *argv[])
                 {
                     ouvrir_clothe();
                 }
-                if (SDL_PointInRectFloat(&Souris, &icone_eat))   pet_feed(&mon_pet);
-                if (SDL_PointInRectFloat(&Souris, &icone_sleep)) pet_toggle_sleep(&mon_pet);
+                if (SDL_PointInRectFloat(&Souris, &icone_eat))   
+                {
+                    pet_feed(&mon_pet);
+                    update_barre(&progression_BLANC_EAT_mv, &carre_BLANC_EAT_mv, 130.0f);
+                }
+                if (SDL_PointInRectFloat(&Souris, &icone_sleep)) 
+                {
+                    pet_toggle_sleep(&mon_pet);
+                    update_barre(&progression_BLANC_SLEEP_mv, &carre_BLANC_SLEEP_mv, 130.0f);
+                }
             }
             if ((event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) && (event.button.button == SDL_BUTTON_LEFT))
             {
@@ -273,6 +287,18 @@ int main(int argc, char *argv[])
         SDL_RenderTexture(render_acceuil, icone_to_do_list_Image, NULL, &icone_list);
         SDL_RenderTexture(render_acceuil, Pomodoro_icone_Image, NULL, &icone_pomodoro);
 
+        SDL_RenderTexture(render_acceuil, barre_fixe, NULL, &barre_progres_eat);
+        SDL_RenderTexture(render_acceuil, barre_fixe, NULL, &barre_progres_sleep);
+        SDL_RenderTexture(render_acceuil, barre_fixe, NULL, &barre_progres_happy);
+        SDL_RenderTexture(render_acceuil, point_blanc_fixe, NULL, &progression_BLANC_EAT_fix);
+        SDL_RenderTexture(render_acceuil, point_blanc_fixe, NULL, &progression_BLANC_SLEEP_fix);
+        SDL_RenderTexture(render_acceuil, point_blanc_fixe, NULL, &progression_BLANC_HAPPY_fix);
+        SDL_RenderTexture(render_acceuil, point_blanc_mv, NULL, &progression_BLANC_EAT_mv);
+        SDL_RenderTexture(render_acceuil, point_blanc_mv, NULL, &progression_BLANC_SLEEP_mv);
+        SDL_RenderTexture(render_acceuil, point_blanc_mv, NULL, &progression_BLANC_HAPPY_mv);
+        SDL_RenderTexture(render_acceuil, carre_progression_barre_blanc, NULL, &carre_BLANC_EAT_mv);
+        SDL_RenderTexture(render_acceuil,  carre_progression_barre_blanc, NULL, &carre_BLANC_SLEEP_mv);
+        SDL_RenderTexture(render_acceuil,  carre_progression_barre_blanc, NULL, &carre_BLANC_HAPPY_mv);
         
         SDL_RenderTexture(render_acceuil, icone_clothe_Image, NULL, &icone_clothe);
         SDL_RenderTexture(render_acceuil, icone_eat_Image, NULL, &icone_eat);
@@ -300,6 +326,9 @@ int main(int argc, char *argv[])
         avant = mtn;
 
 
+        progression_barre_inverse(vitesse_eat, dt, &progression_BLANC_EAT_mv, &carre_BLANC_EAT_mv);
+        progression_barre_inverse(vitesse_sleep, dt, &progression_BLANC_SLEEP_mv, &carre_BLANC_SLEEP_mv);
+        progression_barre_inverse(vitesse_happy, dt, &progression_BLANC_HAPPY_mv, &carre_BLANC_HAPPY_mv);
         if (shop_ouvert) dessin_shop();
         if (List_ouvert)
         {

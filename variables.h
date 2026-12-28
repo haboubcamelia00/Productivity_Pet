@@ -7,9 +7,12 @@
 
 #define vitesse 150.0f
 #define vitesse_collect 120.0f
-#define vitesse_progression_OUT 0.226f
+#define vitesse_progression_OUT 0.226f /*environ 30 min, a peine plus*/
 #define DUREE_SUSPENDU 0.18f
 #define Temps_cooldown 3600.0f /* en (s), donc 1h */
+#define vitesse_sleep 2.712/*cycles de 3h toutes les 6h, donc la barre atteint 0 toutes les 6h*/
+#define vitesse_eat 3.616f /*l'ideal est de nourrir trois fois par jour, donc elle se remet a 0 toutes les 8h*/
+#define vitesse_happy 7.232 /*12h pour arriver a 0*/
 
 /*les constantes meriem*/
 #define POMO_MAX_HEURES          12     /* durée maximale qu'on peut choisir */
@@ -35,7 +38,7 @@
 extern int finni, arreter_out, run, pomme_ouvert,
        List_ouvert, shop_ouvert, out_ouvert,
        clothe_ouvert, promenade, bunny_frame, collected,
-       difficulte, haut, cool, caught;
+       difficulte, haut, cool, caught, finni_eat, finni_sleep, finni_happy;
 extern int popup_cooldown;
 extern float bunny_timmer, T;
 extern float timer_suspendu;
@@ -72,13 +75,18 @@ extern SDL_Texture *cooldown_non_finni_image, *Forground_out_image, *Forground_o
                    *Message_arret_promenade_image, *quitter_YES_image,
                    *quitter_NON_image, *finni_image, *bunny_walk_image[6],
                    *button_jump_image[2], *token_to_collect, *food_to_collect,
-                   *difficulte_image[6], *back_button_image, *Got_reward_out_image;
+                   *difficulte_image[6], *back_button_image, *Got_reward_out_image,
+                   *cercle_progression_barre_blanc, *carre_progression_barre_blanc,
+                   *barre_fixe, *point_blanc_fixe, *point_blanc_mv ;
 
 extern SDL_FRect progression_rose_rose_OUT, progression_rose_OUT_fix, progression_rose_OUT,
                  Barre_de_dvp_vide_bleu_OUT, Quitter_out, Fond_out_BG1, Fond_out_BG2,
                  Fond_out, Forground_out, Forground_out_DUPP, Fond_DUPP_out, Message_arret_promenade,
                  quitter_NON, quitter_YES, finni_rec, bunny_walk, button_jump, to_collect_out,
-                 easy, medium, high, back_button, Got_reward_out;
+                 easy, medium, high, back_button, Got_reward_out, progress, barre_progres_eat, barre_progres_sleep,
+                 barre_progres_happy, progression_BLANC_EAT_fix, progression_BLANC_SLEEP_fix, progression_BLANC_HAPPY_fix, 
+                 progression_BLANC_EAT_mv, progression_BLANC_SLEEP_mv, progression_BLANC_HAPPY_mv, carre_BLANC_EAT_mv,
+                 carre_BLANC_SLEEP_mv, carre_BLANC_HAPPY_mv;
 
 /*fonctions : */
 void demarer_cooldown(void);
@@ -91,6 +99,8 @@ void animer_bunny(float dt);
 void difficulte1(float dt);
 void difficulte2(float dt);
 void difficulte3(float dt);
+void progression_barre_inverse(const float v_progression, float dt, SDL_FRect *le_point, SDL_FRect *le_carre);
+void update_barre(SDL_FRect *progression_BLANC_HAPPY_mv, SDL_FRect *carre_BLANC_HAPPY_mv, float incrementation);
 
 void confirmer_arret_open(void);
 void confirmer_arret_close(void);

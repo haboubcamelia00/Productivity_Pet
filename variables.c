@@ -33,7 +33,8 @@ SDL_Texture *Forground_out_image = NULL, *Forground_out_DUPP_image = NULL, *Fond
             *quitter_YES_image = NULL, *finni_image = NULL, *bunny_walk_image[6],
             *button_jump_image[2] = {NULL, NULL}, *token_to_collect = NULL, *food_to_collect = NULL,
             *difficulte_image[6] = {NULL, NULL, NULL, NULL, NULL, NULL}, *cooldown_non_finni_image = NULL,
-            *back_button_image = NULL, *Got_reward_out_image = NULL;
+            *back_button_image = NULL, *Got_reward_out_image = NULL, *cercle_progression_barre_blanc = NULL,
+            *carre_progression_barre_blanc = NULL;
 
 TTF_Font *timmer_cooldown = NULL;
 
@@ -59,7 +60,19 @@ SDL_FRect progression_rose_rose_OUT = {32.0f, 755.0f, 5.0f, 15.0f},
           medium = {180.0f, 75.0f, 120.0f, 60.0f},
           high = {330.0f, 75.0f, 120.0f, 60.0f},
           back_button = {20.0f, 20.5f, 30.0f, 30.0f},
-          Got_reward_out = {90.0f, 150.0f, 300.0f, 77.0f};
+          Got_reward_out = {90.0f, 150.0f, 300.0f, 77.0f},
+          barre_progres_eat = {28.0f, 675.0f, 430.0f, 30.0f},
+          barre_progres_sleep = {28.0f, 715.0f, 430.0f, 30.0f},
+          barre_progres_happy = {28.0f, 755.0f, 430.0f, 30.0f},
+          progression_BLANC_EAT_fix = {33.0f, 679.0f, 20.0f, 20.0f},
+          progression_BLANC_SLEEP_fix = {33.0f, 719.0f, 20.0f, 20.0f},
+          progression_BLANC_HAPPY_fix = {33.0f, 759.0f, 20.0f, 20.0f},
+          progression_BLANC_EAT_mv = {432.0f, 679.0f, 20.0f, 20.0f},
+          progression_BLANC_SLEEP_mv = {432.0f, 719.0f, 20.0f, 20.0f},
+          progression_BLANC_HAPPY_mv = {432.0f, 759.0f, 20.0f, 20.0f},
+          carre_BLANC_EAT_mv = {40.0f, 679.0f, 402.0f, 20.0f},
+          carre_BLANC_SLEEP_mv = {40.0f, 719.0f, 402.0f, 20.0f},
+          carre_BLANC_HAPPY_mv = {40.0f, 759.0f, 402.0f, 20.0f};
 
 void progression_barre(const float v_progression, int *progres, float dt)
 {
@@ -80,7 +93,37 @@ void progression_barre(const float v_progression, int *progres, float dt)
     {
         *progres = 0;
     }
-          }
+}
+
+    void progression_barre_inverse (const float v_progression, float dt, SDL_FRect *progression_rose_OUT, SDL_FRect *progression_rose_rose_OUT)
+    {
+        if ((progression_rose_OUT->x >= 33))
+    {
+        progression_rose_rose_OUT->w -= v_progression * dt;
+        progression_rose_OUT->x -= v_progression * dt;
+    }
+    else if ((progression_rose_OUT->x < 33))
+    {
+        progression_rose_rose_OUT->w = 402.0f;
+        progression_rose_OUT->x = 432.0f;
+    }
+    }
+
+    void update_barre(SDL_FRect *progression_BLANC_HAPPY_mv, SDL_FRect *carre_BLANC_HAPPY_mv, float incrementation)
+    {
+        if ((progression_BLANC_HAPPY_mv->x +incrementation)<= 432)
+        {
+            progression_BLANC_HAPPY_mv->x += incrementation;
+            carre_BLANC_HAPPY_mv->w += incrementation;
+        }
+        else
+        {
+            progression_BLANC_HAPPY_mv->x = 432;
+            carre_BLANC_HAPPY_mv->w = 402;
+        }
+    }
+
+    
 
           void promenade_finnie(SDL_FRect barre_progression, int finni)
           {
