@@ -233,6 +233,7 @@ void progression_barre(const float v_progression, int *progres, float dt)
          int   pomo_len[2];                  /* nombre de chiffres tapés dans chaque champ */
          int   pomo_champ = 0;               /* champ actif : 0 = heures, 1 = minutes */
          int   pomo_duree_totale = 0;        /* durée choisie, en secondes */
+         int nourriture = 0;
          float pomo_reste = 0.0f;
          const float espace_bord_cpt_x = 10.0f;
          const SDL_FRect pomo_zone_heures = {140.0f, 440.0f, 78.0f, 50.0f},
