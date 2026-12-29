@@ -6,7 +6,8 @@
 int finni = 0, arreter_out = 0, run = 1, pomme_ouvert = 0,
     List_ouvert = 0, shop_ouvert = 0, out_ouvert = 0,
     clothe_ouvert = 0, promenade = 0, bunny_frame = 1, collected = 0,
-    difficulte = 1, haut = 1, cool = 1, popup_cooldown = 0, caught = 0, vie = 1;
+    difficulte = 1, haut = 1, cool = 1, popup_cooldown = 0, caught = 0,
+    vie = 1, mood = 0;
 float bunny_timmer = 0.0f, T = Temps_cooldown;
 
 SDL_Window *pop_up_out = NULL;
@@ -35,7 +36,8 @@ SDL_Texture *Forground_out_image = NULL, *Forground_out_DUPP_image = NULL, *Fond
             *difficulte_image[6] = {NULL, NULL, NULL, NULL, NULL, NULL}, *cooldown_non_finni_image = NULL,
             *back_button_image = NULL, *Got_reward_out_image = NULL, *cercle_progression_barre_blanc = NULL,
             *carre_progression_barre_blanc = NULL, *coeur_vie_image[3] = {NULL, NULL, NULL}, *point_vie_fix_image[2] = {NULL, NULL},
-            *carre_vie_image[2] = {NULL, NULL}, *point_vie_mv_image[2] = {NULL, NULL}, *bunny_acceuil_image[11] = {NULL};
+            *carre_vie_image[2] = {NULL, NULL}, *point_vie_mv_image[2] = {NULL, NULL}, *bunny_acceuil_image[11] = {NULL},
+            *icone_barre_happy_image[5] = {NULL};
 
 TTF_Font *timmer_cooldown = NULL;
 
@@ -226,6 +228,30 @@ void progression_barre(const float v_progression, int *progres, float dt)
             pop_up_out = NULL;
             render_pop_up_out = NULL;
             popup_cooldown = 0;
+          }
+
+          void set_mood(int *mood, SDL_FRect rec)
+          {
+                if(rec.x >= 367.2)
+                {
+                    *mood = 0;
+                }
+                else if(rec.x >= 291.4)
+                {
+                    *mood = 1;
+                }
+                else if(rec.x >= 215.6)
+                {
+                    *mood = 2;
+                }
+                else if(rec.x >= 139.8)
+                {
+                    *mood = 3;
+                }
+                else
+                {
+                    *mood = 4;
+                }
           }
 
 

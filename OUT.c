@@ -20,7 +20,7 @@ SDL_Texture *charger(SDL_Renderer *r, const char *fichier)
 void ouvrir_OUT()
 {
     
-    pop_up = SDL_CreateWindow("OUTSIDE :", 480, 900, SDL_WINDOW_BORDERLESS | SDL_WINDOW_ALWAYS_ON_TOP);
+    pop_up = SDL_CreateWindow("OUTSIDE :", 480, 900, SDL_WINDOW_BORDERLESS);
     if (!pop_up) { printf("erreur window : %s\n", SDL_GetError()); return; }
     renderPopup = SDL_CreateRenderer(pop_up, NULL);
     if (!renderPopup) { printf("erreur renderer : %s\n", SDL_GetError()); SDL_DestroyWindow(pop_up); pop_up = NULL; return; }
@@ -355,7 +355,7 @@ void difficulte2(float dt)
         /*Dans la phase 1 : */
         if ((to_collect_out.x <= 480 ) && (to_collect_out.x > 290) )
         {
-            if((phase_saut!=0))
+            if((phase_saut==1) || (phase_saut==3))
             {
                 to_collect_out.y = 540.0f;
             }
