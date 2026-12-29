@@ -10,12 +10,8 @@ static int phase_saut = 0;
 float timer_suspendu = 0.0f;
 static int pause = 0.0f;
 
-SDL_Texture *charger(SDL_Renderer *r, const char *fichier)
-{
-    SDL_Texture *t = IMG_LoadTexture(r, fichier);
-    if (!t) printf("erreur chargement %s : %s\n", fichier, SDL_GetError());
-    return t;
-}
+
+
 
 void ouvrir_OUT()
 {
