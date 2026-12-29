@@ -3,6 +3,8 @@
 #include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
 
+static SDL_Texture *pomo_back_button_image;
+
 void ouvrir_POMME(SDL_AudioStream *stream1, const Uint8 *wav_data1, Uint32 wav_len1)
 {
     pop_up = SDL_CreateWindow("Pommodoro :", 480, 900, SDL_WINDOW_BORDERLESS );
@@ -12,6 +14,7 @@ void ouvrir_POMME(SDL_AudioStream *stream1, const Uint8 *wav_data1, Uint32 wav_l
         SDL_StartTextInput(pop_up);
         fond_window_pomodoro = IMG_LoadTexture(renderPopup, "images/pomodoro_fond.png");
         tokens_pomodoro_Image = IMG_LoadTexture(renderPopup, "images/tokens.png");
+        pomo_back_button_image = IMG_LoadTexture(renderPopup, "images/Go_back.png");
         play_sound(stream1, wav_data1, wav_len1);
         pomme_ouvert = 1;
     }
@@ -19,7 +22,7 @@ void ouvrir_POMME(SDL_AudioStream *stream1, const Uint8 *wav_data1, Uint32 wav_l
 
 void dessin_POMME()
 {
-    SDL_SetRenderDrawColor(renderPopup, 200, 60, 60, 255);
+    SDL_SetRenderDrawColor(renderPopup, 255, 255, 255, 255);
     SDL_RenderClear(renderPopup);
     SDL_RenderPresent(renderPopup);
 }
@@ -73,23 +76,25 @@ void pomodoro_demarrer(void)
     pomo_reste = (float)total;
     pomo_etat = POMO_MARCHE;
 }
-
+/*travail camelia */
 void close_POMME()
 {
     if (!pomme_ouvert) return;
     SDL_StopTextInput(pop_up);
     SDL_DestroyTexture(fond_window_pomodoro);
     SDL_DestroyTexture(tokens_pomodoro_Image);
+    SDL_DestroyTexture(pomo_back_button_image);
     SDL_DestroyRenderer(renderPopup);
     SDL_DestroyWindow(pop_up);
     fond_window_pomodoro = NULL;
     tokens_pomodoro_Image = NULL;
+    pomo_back_button_image = NULL;
     renderPopup = NULL;
     pop_up = NULL;
     pomme_ouvert = 0;
 }
 
-
+/*travail meriem*/
 /* ======================================================================
  * Événements de la fenêtre Pomodoro
  * ====================================================================== */
@@ -243,7 +248,7 @@ void pomodoro_dessiner_champ(SDL_Renderer *render, SDL_FRect zone, int numero)
         actif = 1;
     }
 
-    /* fond crème + contour bleu nuit */
+    /* fond blanc + contur blue nuiy*/
     SDL_SetRenderDrawColor(render, 255, 252, 246, 255);
     SDL_RenderFillRect(render, &zone);
     SDL_SetRenderDrawColor(render, 38, 30, 78, 255);
@@ -274,10 +279,28 @@ void pomodoro_dessiner_champ(SDL_Renderer *render, SDL_FRect zone, int numero)
     }
     dessiner_texte(render, zone.x + 7.0f, zone.y + 9.0f, 4.0f, texte);
 }
+/* progression : 0.0 = vide, 1.0 = cercle complet */
+void pomodoro_dessiner_cercle(SDL_Renderer *render, float progression)
+{
+    const float cx = 240.0f, cy = 350.0f;          /* centre du cercle du fond */
+    const float r_int = 115.0f, r_ext = 126.0f;    /* bords de l'anneau */
+    const float e = 900.0f / 680.0f; 
+    int nb_traits = (int)(progression * 3000.0f);  /* 3000 traits = tour complet */
 
+    SDL_SetRenderDrawColor(render, 230, 100, 130, 255);
+    for (int i = 0; i < nb_traits; i++)
+    {
+        /* -PI/2 : on commence en haut */
+        float angle = -SDL_PI_F / 2.0f + i * (2.0f * SDL_PI_F / 3000.0f);
+        float c = SDL_cosf(angle);
+        float s = SDL_sinf(angle);
+        SDL_RenderLine(render, cx + r_int * c, (cy + r_int * s)*e,
+                               cx + r_ext * c, (cy + r_ext * s)*e);
+    }
+}
 
 /* ======================================================================
- * Dessin de toute la fenêtre Pomodoro (sans SDL_RenderPresent)
+ * Dessin de toute la fenêtre Pomodoro 
  * ====================================================================== */
 void pomodoro_dessiner(SDL_Renderer *render, SDL_Texture *fond)
 {
@@ -285,6 +308,7 @@ void pomodoro_dessiner(SDL_Renderer *render, SDL_Texture *fond)
     char texte_bouton[10];
 
     SDL_RenderTexture(render, fond, NULL, NULL);
+    SDL_RenderTexture(render, pomo_back_button_image, NULL, &back_button);
 
     if (pomo_etat == POMO_REGLAGE)
     {
@@ -303,6 +327,8 @@ void pomodoro_dessiner(SDL_Renderer *render, SDL_Texture *fond)
         int h = sec / 3600;
         int m = (sec % 3600) / 60;
         int s = sec % 60;
+        float progression = (pomo_duree_totale - pomo_reste) / pomo_duree_totale;
+        pomodoro_dessiner_cercle(render, progression);
 
         if (h > 0)
         {

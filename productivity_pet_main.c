@@ -55,7 +55,13 @@ int main(int argc, char *argv[])
     SDL_AudioSpec wav_spec2;
     Uint8 *wav_data2 = NULL;
     Uint32 wav_len2 = 0;
-    static int tokens = 0, nourriture = 0;
+    SDL_AudioSpec wav_spec3;
+    Uint8 *wav_data3 = NULL;
+    Uint32 wav_len3 = 0;
+    SDL_AudioSpec wav_spec4;
+    Uint8 *wav_data4 = NULL;
+    Uint32 wav_len4 = 0;
+    static int tokens = 0;
     
     if (!SDL_LoadWAV("sons/ui.wav", &wav_spec1, &wav_data1, &wav_len1)) {
         SDL_Log("Impossible de charger ui.wav : %s", SDL_GetError());
@@ -65,7 +71,14 @@ int main(int argc, char *argv[])
         SDL_Log("Impossible de charger money-sound.wav : %s", SDL_GetError());
         return 1;
     }
-
+    if (!SDL_LoadWAV("sons/jump_sound.wav", &wav_spec3, &wav_data3, &wav_len3)) {
+        SDL_Log("Impossible de charger jump_sound.wav : %s", SDL_GetError());
+        return 1;
+    }
+    if (!SDL_LoadWAV("sons/switch_sound.wav", &wav_spec4, &wav_data4, &wav_len4)) {
+        SDL_Log("Impossible de charger switch_sound.wav : %s", SDL_GetError());
+        return 1;
+    }
     SDL_AudioStream *stream1 = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &wav_spec1, NULL, NULL);
     if (!stream1) {
         printf("erreur audio : %s\n", SDL_GetError());
@@ -78,6 +91,18 @@ int main(int argc, char *argv[])
         return 1;
     }
     SDL_ResumeAudioStreamDevice(stream2);
+    SDL_AudioStream *stream3 = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &wav_spec3, NULL, NULL);
+    if (!stream3) {
+        printf("erreur audio : %s\n", SDL_GetError());
+        return 1;
+    }
+    SDL_ResumeAudioStreamDevice(stream3);
+    SDL_AudioStream *stream4 = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &wav_spec4, NULL, NULL);
+    if (!stream4) {
+        printf("erreur audio : %s\n", SDL_GetError());
+        return 1;
+    }
+    SDL_ResumeAudioStreamDevice(stream4);
     /*fin meriem*/
 
     /*Variables : */
@@ -96,10 +121,7 @@ int main(int argc, char *argv[])
                 *carre_progression_barre_blanc = IMG_LoadTexture(render_acceuil, "images/progression_carre_blanc.png"),
                 *icone_barre_eat_image = IMG_LoadTexture(render_acceuil, "images/Satiety_bar.png"),
                 *icone_barre_sleep_image = IMG_LoadTexture(render_acceuil, "images/icone_sleep_barre.png"),
-                
-                *barre_vie_vide_image = IMG_LoadTexture(render_acceuil, "images/Brre_de_pregres_vide.png"), 
-                
-                
+                *barre_vie_vide_image = IMG_LoadTexture(render_acceuil, "images/Brre_de_pregres_vide.png"),
 
                 *cpt_food_Image = IMG_LoadTexture(render_acceuil, "images/food.png"),
                 *cpt_tokens_Image = IMG_LoadTexture(render_acceuil, "images/tokens.png");
@@ -192,6 +214,7 @@ int main(int argc, char *argv[])
                 if (SDL_PointInRectFloat(&Souris, &icone_out) && (out_ouvert == 0) && (cool) && (pop_up == NULL))
                 {
                     ouvrir_OUT();
+                    play_sound(stream1, wav_data1, wav_len1);
                     update_barre(&progression_BLANC_HAPPY_mv, &carre_BLANC_HAPPY_mv, 130.0f);
                     update_barre_vie(&point_vie_fix, &carre_vie, 10, &vie);
                 }
@@ -214,18 +237,25 @@ int main(int argc, char *argv[])
                 if (SDL_PointInRectFloat(&Souris, &icone_clothe) && (clothe_ouvert == 0) && (pop_up == NULL))
                 {
                     ouvrir_clothe();
+                    play_sound(stream1, wav_data1, wav_len1);
                     update_barre_vie(&point_vie_fix, &carre_vie, 1, &vie);
                 }
                 if (SDL_PointInRectFloat(&Souris, &icone_eat))   
                 {
+                    int nourriture_avant = mon_pet.food_count;
                     pet_feed(&mon_pet);
-                    update_barre(&progression_BLANC_EAT_mv, &carre_BLANC_EAT_mv, 130.0f);
-                    update_barre(&progression_BLANC_HAPPY_mv, &carre_BLANC_HAPPY_mv, 50.0f);
-                    update_barre_vie(&point_vie_fix, &carre_vie, 80, &vie);
+                    if (mon_pet.food_count < nourriture_avant)
+                    {
+                        play_sound(stream1, wav_data1, wav_len1);
+                        update_barre(&progression_BLANC_EAT_mv, &carre_BLANC_EAT_mv, 130.0f);
+                        update_barre(&progression_BLANC_HAPPY_mv, &carre_BLANC_HAPPY_mv, 50.0f);
+                        update_barre_vie(&point_vie_fix, &carre_vie, 80, &vie);
+                    }
                 }
                 if (SDL_PointInRectFloat(&Souris, &icone_sleep)) 
                 {
                     pet_toggle_sleep(&mon_pet);
+                    play_sound(stream1, wav_data1, wav_len1);
                     update_barre(&progression_BLANC_SLEEP_mv, &carre_BLANC_SLEEP_mv, 130.0f);
                     update_barre(&progression_BLANC_HAPPY_mv, &carre_BLANC_HAPPY_mv, 130.0f);
                     update_barre_vie(&point_vie_fix, &carre_vie, 5, &vie);
@@ -241,14 +271,17 @@ int main(int argc, char *argv[])
                 if (SDL_PointInRectFloat(&Souris, &easy) && (out_ouvert) && (promenade) && (event.button.windowID == SDL_GetWindowID(pop_up)))
                 {
                     difficulte = 1;
+                    play_sound(stream4, wav_data4, wav_len4);
                 }
                 else if (SDL_PointInRectFloat(&Souris, &medium) && (out_ouvert) && (promenade) && (event.button.windowID == SDL_GetWindowID(pop_up)))
                 {
                     difficulte = 2;
+                    play_sound(stream4, wav_data4, wav_len4);
                 }
                 else if (SDL_PointInRectFloat(&Souris, &high) && (out_ouvert) && (promenade) && (event.button.windowID == SDL_GetWindowID(pop_up)))
                 {
                     difficulte = 3;
+                    play_sound(stream4, wav_data4, wav_len4);
                 }
 
                 if (SDL_PointInRectFloat(&Souris, &Quitter_out) && (out_ouvert) && (promenade) && (event.button.windowID == SDL_GetWindowID(pop_up)))
@@ -278,15 +311,21 @@ int main(int argc, char *argv[])
                 if (SDL_PointInRectFloat(&Souris, &button_jump) && (pop_up) && (out_ouvert) && (promenade) && (event.button.windowID == SDL_GetWindowID(pop_up)))
                 {
                    bunny_demander_saut();
+                   play_sound(stream3, wav_data3, wav_len3);
                 }
                 if (clothe_ouvert && pop_up && event.button.windowID == SDL_GetWindowID(pop_up))
                 {
                 handle_click_dress_up(&mon_pet, Souris);
                 }
+                if (pomme_ouvert && event.button.windowID == SDL_GetWindowID(pop_up) && SDL_PointInRectFloat(&Souris, &back_button))
+                {
+                    close_POMME();
+                }
             }
             if ((out_ouvert) && (promenade) && ((event.type == SDL_EVENT_KEY_DOWN) && (event.key.key == SDLK_SPACE)) && !event.key.repeat)
                 {
                     bunny_demander_saut();
+                    play_sound(stream3, wav_data3, wav_len3);
                 }
 
             
@@ -332,7 +371,6 @@ int main(int argc, char *argv[])
         SDL_RenderTexture(render_acceuil, carre_progression_barre_blanc, NULL, &carre_BLANC_HAPPY_mv);
 
         SDL_RenderTexture(render_acceuil,  barre_vie_vide_image, NULL, &barre_vie_vide);
-
         if(vie == 1)
         {
             SDL_RenderTexture(render_acceuil,  point_vie_fix_image[0], NULL, &point_vie_fix);
@@ -362,7 +400,7 @@ int main(int argc, char *argv[])
         SDL_RenderTexture(render_acceuil, cpt_tokens_Image, NULL, &cpt_tokens);
         SDL_SetRenderDrawColor(render_acceuil, 100, 100, 200, 255);
         SDL_SetRenderScale(render_acceuil, 2.0f, 2.0f);
-        SDL_snprintf(texte, sizeof(texte), " : %d", nourriture);
+        SDL_snprintf(texte, sizeof(texte), " : %d", mon_pet.food_count);
         SDL_RenderDebugText(render_acceuil, 30.0f, 20.0f, texte);
         SDL_snprintf(texte, sizeof(texte), " : %d", tokens);
         SDL_RenderDebugText(render_acceuil, 30.0f, 40.0f, texte);
@@ -378,9 +416,9 @@ int main(int argc, char *argv[])
         avant = mtn;
 
 
-        progression_barre_inverse(vitesse, dt, &progression_BLANC_EAT_mv, &carre_BLANC_EAT_mv);
-        progression_barre_inverse(vitesse, dt, &progression_BLANC_SLEEP_mv, &carre_BLANC_SLEEP_mv);
-        progression_barre_inverse(vitesse, dt, &progression_BLANC_HAPPY_mv, &carre_BLANC_HAPPY_mv);
+        progression_barre_inverse(vitesse_eat, dt, &progression_BLANC_EAT_mv, &carre_BLANC_EAT_mv);
+        progression_barre_inverse(vitesse_sleep, dt, &progression_BLANC_SLEEP_mv, &carre_BLANC_SLEEP_mv);
+        progression_barre_inverse(vitesse_happy, dt, &progression_BLANC_HAPPY_mv, &carre_BLANC_HAPPY_mv);
         if (vie && (point_vie_fix.x == 445.0f))
         {
             point_vie_fix.x = 203.0f;
@@ -399,10 +437,13 @@ int main(int argc, char *argv[])
             pomodoro_dessiner(renderPopup, fond_window_pomodoro);
             if (tokens_pomodoro_Image)
             {
+                SDL_SetRenderDrawColor(renderPopup, 0, 0, 0, 255);
                 float tw, th;
                 SDL_GetTextureSize(tokens_pomodoro_Image, &tw, &th);
-                SDL_FRect tokens_r = {30.0f, 19.0f, tw * 30.0f / th, 30.0f};
+                SDL_FRect tokens_r = {320.0f, 19.0f, tw * 30.0f / th, 30.0f};
                 SDL_RenderTexture(renderPopup, tokens_pomodoro_Image, NULL, &tokens_r);
+                SDL_snprintf(texte, sizeof(texte), ": %d", tokens);
+                dessiner_texte(renderPopup, 370.0f, 25.0f, 2.0f, texte);
             }
             SDL_RenderPresent(renderPopup);
         }
@@ -462,8 +503,12 @@ int main(int argc, char *argv[])
 
     SDL_DestroyAudioStream(stream1);
     SDL_DestroyAudioStream(stream2);
+    SDL_DestroyAudioStream(stream3);
+    SDL_DestroyAudioStream(stream4);
     SDL_free(wav_data1);
     SDL_free(wav_data2);
+    SDL_free(wav_data3);
+    SDL_free(wav_data4);
     
   
     SDL_DestroyRenderer(render_acceuil);
