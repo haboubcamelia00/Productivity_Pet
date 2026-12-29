@@ -9,10 +9,6 @@ static const float vitesse_saut = 400.0f;
 static int phase_saut = 0;
 float timer_suspendu = 0.0f;
 static int pause = 0.0f;
-/*meriem*/
-static int tokens = 0, nourriture = 0;
-/*fin meriem*/
-
 
 SDL_Texture *charger(SDL_Renderer *r, const char *fichier)
 {
@@ -125,6 +121,7 @@ void dessin_out(float dt)
     
     if(SDL_HasRectIntersectionFloat(&bunny_walk, &to_collect_out))
     {
+        mon_pet.food_count++;
         to_collect_out.x = -to_collect_out.w;
         pause = 55.0f;
     }
@@ -191,9 +188,7 @@ void dessin_out(float dt)
         Fond_DUPP_out.x = 1099;
         Forground_out_DUPP.x = 1099;
     }
-    
 }
-
 void close_out(void)
 {
     SDL_Texture **textures[] = {
