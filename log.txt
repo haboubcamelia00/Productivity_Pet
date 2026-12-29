@@ -1,7 +1,0 @@
-OUT.c:13:24: warning: 'nourriture' defined but not used [-Wunused-variable]
-   13 | static int tokens = 0, nourriture = 0;
-      |                        ^~~~~~~~~~
-OUT.c:13:12: warning: 'tokens' defined but not used [-Wunused-variable]
-   13 | static int tokens = 0, nourriture = 0;
-      |            ^~~~~~
-Impossible de charger ui.wav : Couldn't open ui.wav: Le fichier spécifié est introuvable.

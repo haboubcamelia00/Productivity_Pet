@@ -38,9 +38,8 @@
 
 extern int finni, arreter_out, run, pomme_ouvert,
        List_ouvert, shop_ouvert, out_ouvert,
-       clothe_ouvert, promenade, bunny_frame, collected,
-       difficulte, haut, cool, caught, finni_eat, finni_sleep,
-       finni_happy, mood;
+       clothe_ouvert, promenade, bunny_frame,
+       difficulte, haut, cool, mood;
 extern int popup_cooldown, vie;
 extern float bunny_timmer, T;
 extern float timer_suspendu;
@@ -56,7 +55,7 @@ extern SDL_Window *pop_up;
 extern SDL_Renderer *renderPopup;
 extern SDL_Event event;
 
-extern TTF_Font *timmer_cooldown;
+
 
 /*fonctions : */
 void progression_barre(const float, int *, float);

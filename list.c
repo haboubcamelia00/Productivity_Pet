@@ -37,10 +37,6 @@ void ouvrir_list(SDL_AudioStream *stream1, const Uint8 *wav_data1, Uint32 wav_le
 
 
 
-void dessin_list()
-{
-    
-}
 
 /*Travail meriem : */
 

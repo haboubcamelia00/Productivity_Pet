@@ -5,6 +5,8 @@
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
 
+
+/*camelia*/
 #define vitesse 150.0f
 #define vitesse_collect 120.0f
 #define vitesse_progression_OUT 0.226f /*environ 30 min, a peine plus*/
@@ -14,8 +16,10 @@
 #define vitesse_eat (399.0f / (8 * 3600)) /*l'ideal est de nourrir trois fois par jour, donc elle se remet a 0 toutes les 8h*/
 #define vitesse_happy (399.0f / (12 * 3600)) /*12h pour arriver a 0*/
 #define vitesse_vie (245.0f / (72 * 3600)) /*72h sans interaction tue le pet*/
+/*fin*/
 
-/*les constantes meriem*/
+
+/*meriem*/
 #define POMO_MAX_HEURES          12     /* durée maximale qu'on peut choisir */
 #define POMO_SECONDES_PAR_TOKEN  300    /* 1 token gagné par tranche de 5 minutes */
 
@@ -33,14 +37,14 @@
 #define LISTE_W   440
 #define LISTE_H   330
 #define LIGNE_H   46
+/*fin*/
 
 
-
+/*camelia*/
 extern int finni, arreter_out, run, pomme_ouvert,
        List_ouvert, shop_ouvert, out_ouvert,
-       clothe_ouvert, promenade, bunny_frame, collected,
-       difficulte, haut, cool, caught, finni_eat, finni_sleep,
-       finni_happy, mood;
+       clothe_ouvert, promenade, bunny_frame,
+       difficulte, haut, cool, mood;
 extern int popup_cooldown, vie;
 extern float bunny_timmer, T;
 extern float timer_suspendu;
@@ -56,7 +60,7 @@ extern SDL_Window *pop_up;
 extern SDL_Renderer *renderPopup;
 extern SDL_Event event;
 
-extern TTF_Font *timmer_cooldown;
+
 
 /*fonctions : */
 void progression_barre(const float, int *, float);
@@ -68,8 +72,27 @@ void demarer_cooldown(void);
 void dessin_cooldown_popup(void);
 void TIMER_OUT(void);
 void set_mood(int *mood, SDL_FRect rec);
+void demarer_cooldown(void);
+void cooldown(float dt);
 
-SDL_Texture *charger(SDL_Renderer *r, const char *fichier);
+void ouvrir_OUT(void);
+void dessin_out(float);
+void close_out(void);
+void charger_bunny(void);
+void animer_bunny(float dt);
+void difficulte1(float dt);
+void difficulte2(float dt);
+void difficulte3(float dt);
+
+void progression_barre_inverse(const float v_progression, float dt, SDL_FRect *le_point, SDL_FRect *le_carre);
+void update_barre(SDL_FRect *progression_BLANC_HAPPY_mv, SDL_FRect *carre_BLANC_HAPPY_mv, float incrementation);
+void progression_barre_Vie(const float v_progression, float dt, SDL_FRect *point_mv, SDL_FRect *carre_mv, int *progres);
+void update_barre_vie(SDL_FRect *point_mv, SDL_FRect *carre_mv, float incrementation, int *progres);
+
+void confirmer_arret_open(void);
+void confirmer_arret_close(void);
+void bunny_demander_saut(void);
+
 
 /* out : */
 extern SDL_Texture *cooldown_non_finni_image, *Forground_out_image, *Forground_out_DUPP_image, *Fond_OUT_image, *Fond_OUT_DUPP_image, *progression_rose_carre_OUT_Image,
@@ -94,35 +117,12 @@ extern SDL_FRect progression_rose_rose_OUT, progression_rose_OUT_fix, progressio
                  progression_BLANC_EAT_mv, progression_BLANC_SLEEP_mv, progression_BLANC_HAPPY_mv, carre_BLANC_EAT_mv,
                  carre_BLANC_SLEEP_mv, carre_BLANC_HAPPY_mv, icone_barre_eat, icone_barre_happy, icone_barre_sleep, barre_vie_vide, point_vie_fix,
                  carre_vie, point_vie_mv, coeur_vie, bunny_acceuil;
-
-/*fonctions : */
-void demarer_cooldown(void);
-void cooldown(float dt);
-void ouvrir_OUT(void);
-void dessin_out(float);
-void close_out(void);
-void charger_bunny(void);
-void animer_bunny(float dt);
-void difficulte1(float dt);
-void difficulte2(float dt);
-void difficulte3(float dt);
-void progression_barre_inverse(const float v_progression, float dt, SDL_FRect *le_point, SDL_FRect *le_carre);
-void update_barre(SDL_FRect *progression_BLANC_HAPPY_mv, SDL_FRect *carre_BLANC_HAPPY_mv, float incrementation);
-void progression_barre_Vie(const float v_progression, float dt, SDL_FRect *point_mv, SDL_FRect *carre_mv, int *progres);
-void update_barre_vie(SDL_FRect *point_mv, SDL_FRect *carre_mv, float incrementation, int *progres);
-
-void confirmer_arret_open(void);
-void confirmer_arret_close(void);
-void bunny_demander_saut(void);
-
-/*Clothe : */
-/*fonctions : */
-void ouvrir_clothe(void);
-void dessin_clothe(void);
-void close_clothe(void);
+/*fin*/
 
 
 
+
+/*meriem*/
 /* POMME : */
       /*fonctions : */
     void ouvrir_POMME(SDL_AudioStream *stream1, const Uint8 *wav_data1, Uint32 wav_len1);
@@ -203,6 +203,7 @@ void close_clothe(void);
 
     /*naoufal : */
     void shop_evenement(const SDL_Event *e, int *tokens);
+
     /*adam*/
 #define MAX_SHIRTS  4
 #define MAX_HATS    4
@@ -229,5 +230,11 @@ void pet_update(PetState *pet, float dt);
 void pet_draw(SDL_Renderer *r, const PetState *pet, float cx, float cy);
 void pet_draw_hud_overlay(SDL_Renderer *r, const PetState *pet, float win_w, float win_h);
 void handle_click_dress_up(PetState *pet, SDL_FPoint souris);
+
+void ouvrir_clothe(void);
+void dessin_clothe(void);
+void close_clothe(void);
 /*fin adam*/
+
+
 #endif

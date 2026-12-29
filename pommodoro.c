@@ -20,12 +20,6 @@ void ouvrir_POMME(SDL_AudioStream *stream1, const Uint8 *wav_data1, Uint32 wav_l
     }
 }
 
-void dessin_POMME()
-{
-    SDL_SetRenderDrawColor(renderPopup, 255, 255, 255, 255);
-    SDL_RenderClear(renderPopup);
-    SDL_RenderPresent(renderPopup);
-}
 
 
 

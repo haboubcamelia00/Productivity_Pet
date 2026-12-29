@@ -251,7 +251,7 @@ void charger_bunny(void)
     char nom[32];
     for (int i = 1; i <= 5; i++)
     {
-        snprintf(nom, sizeof nom, "images/bunny_run_%d.png", i);
+        snprintf(nom, sizeof nom, "images/bunny_run_%d.png", i);    /*fonction decouverte avec claude*/
         bunny_walk_image[i] = IMG_LoadTexture(renderPopup, nom);
         if (!bunny_walk_image[i])
         {
@@ -263,7 +263,8 @@ void charger_bunny(void)
 
 void animer_bunny(float dt)
 {
-    bunny_timmer += dt;
+    /*animation en SDL3 : variete de videos youtube, reddit, aide IA, le tout adapte pour le projet*/
+    bunny_timmer += dt;  
     if (bunny_timmer >= 0.1)
     {
         bunny_timmer -= 0.1;

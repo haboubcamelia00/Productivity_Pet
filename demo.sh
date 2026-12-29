@@ -1,10 +1,7 @@
 #!/bin/bash
 cd "$(dirname "$0")" || exit 1
 
-# Copies de demo, recreees a chaque lancement
-cp variables.h demo.h
-sed 's/"variables.h"/"demo.h"/' variables.c > demo.c
-sed 's/"variables.h"/"demo.h"/' clothe.c > clothe_demo.c
+
 
 # Durees accelerees (en secondes)
 sed -i \
