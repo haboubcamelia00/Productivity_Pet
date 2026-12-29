@@ -378,16 +378,16 @@ int main(int argc, char *argv[])
         avant = mtn;
 
 
-        progression_barre_inverse(vitesse, dt, &progression_BLANC_EAT_mv, &carre_BLANC_EAT_mv);
-        progression_barre_inverse(vitesse, dt, &progression_BLANC_SLEEP_mv, &carre_BLANC_SLEEP_mv);
-        progression_barre_inverse(vitesse, dt, &progression_BLANC_HAPPY_mv, &carre_BLANC_HAPPY_mv);
+        progression_barre_inverse(vitesse_eat, dt, &progression_BLANC_EAT_mv, &carre_BLANC_EAT_mv);
+        progression_barre_inverse(vitesse_sleep, dt, &progression_BLANC_SLEEP_mv, &carre_BLANC_SLEEP_mv);
+        progression_barre_inverse(vitesse_happy, dt, &progression_BLANC_HAPPY_mv, &carre_BLANC_HAPPY_mv);
         if (vie && (point_vie_fix.x == 445.0f))
         {
             point_vie_fix.x = 203.0f;
             carre_vie.x = 208.0f;
             carre_vie.w = 245.0f;
         }
-        progression_barre_Vie(vitesse, dt, &point_vie_fix, &carre_vie, &vie);
+        progression_barre_Vie(vitesse_vie, dt, &point_vie_fix, &carre_vie, &vie);
         if (shop_ouvert) dessin_shop();
         if (List_ouvert)
         {
